@@ -1,0 +1,144 @@
+// Shared UI components. Each one maps to a component in the Figma library.
+
+const ICONS = {
+  today: <path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />,
+  programme: <><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></>,
+  tables: <><path d="M5 9h14l-1.5 11a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z" /><path d="M4 6h16" /><path d="M10 3c-.6 1 .6 1.6 0 2.6M14 3c-.6 1 .6 1.6 0 2.6" /></>,
+  guide: <><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z" /><path d="M4 21V5" /></>,
+  me: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></>,
+  search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
+};
+
+export function Icon({ name, size = 20 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      {ICONS[name]}
+    </svg>
+  );
+}
+
+export function CupIllustration() {
+  return (
+    <svg width="44" height="53" viewBox="0 0 40 48" fill="none" aria-hidden="true">
+      <path d="M7 11h26l-3 32a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3L7 11z" fill="#FFFDF7" stroke="#262626" strokeWidth="1.5" />
+      <rect x="5" y="6" width="30" height="6" rx="2" fill="#262626" />
+      <path d="M8.6 21h22.8l-1.1 13H9.7z" fill="#F6DE6E" stroke="#262626" strokeWidth="1.2" />
+    </svg>
+  );
+}
+
+export const Chip = ({ tone = 'yellow', children }) => <span className={`chip chip--${tone}`}>{children}</span>;
+
+export const Button = ({ variant = 'primary', children, ...rest }) => (
+  <button type="button" className={`btn btn--${variant}`} {...rest}>{children}</button>
+);
+
+export function SectionHeader({ id, title, subtitle, action, onAction }) {
+  return (
+    <div className="section__head">
+      <div className="section__row">
+        <h2 id={id} className="t-h2">{title}</h2>
+        {action && <button type="button" className="section__action" onClick={onAction}>{action}</button>}
+      </div>
+      {subtitle && <p className="t-caption muted">{subtitle}</p>}
+    </div>
+  );
+}
+
+const DARK_TILES = new Set(['red']);
+
+export function TalkCard({ talk, tile = 'blue', onOpen }) {
+  const dark = DARK_TILES.has(tile);
+  return (
+    <button type="button" className={`talk ${dark ? 'talk--dark' : 'talk--light'}`}
+      style={{ background: `var(--tile-${tile})` }} onClick={() => onOpen(talk)}
+      aria-label={`${talk.title}. ${talk.session}. Day ${talk.day}, ${talk.start}, ${talk.room}`}>
+      <span className="talk__label">Day {talk.day} · {talk.start}</span>
+      <span className="talk__paper" aria-hidden="true">
+        <span className="t-paper clamp-4">{shortTitle(talk.title)}</span>
+        <span className="talk__session clamp-2">{talk.session}</span>
+      </span>
+    </button>
+  );
+}
+
+export function AngleCard({ talk, angle, onOpen }) {
+  return (
+    <button type="button" className="card angle" onClick={() => onOpen(talk)}>
+      <Chip>Shared thread · {angle.thread}</Chip>
+      <h3 className="t-h3 clamp-3">{shortTitle(talk.title, 80)}</h3>
+      <p className="angle__bridge">{angle.bridge}</p>
+      <span className="angle__link" aria-label={`Connects your work with ${angle.field}`}>
+        <Chip tone="dark">Your work</Chip>
+        <span className="angle__line" aria-hidden="true" />
+        <Chip tone="lilac">{angle.field}</Chip>
+      </span>
+    </button>
+  );
+}
+
+export function TableCard({ table, dow, onJoin }) {
+  return (
+    <div className="card table">
+      <div className="timeblock" aria-hidden="true">
+        <div className="timeblock__day">{dow.toUpperCase()}</div>
+        <div className="timeblock__time">{table.start}</div>
+        <div className="timeblock__kind">Break</div>
+      </div>
+      <div className="table__content">
+        <p className="t-micro muted" style={{ fontWeight: 400 }}>{table.people} people are thinking about this</p>
+        <p className="t-h3" style={{ fontSize: 15, lineHeight: '20px' }}>{table.question}</p>
+        <p className="table__place">{table.table} · {table.near}</p>
+      </div>
+      <button type="button" className="round-btn" onClick={onJoin}
+        aria-label={`Join ${table.table} at ${table.start}: ${table.question}`}>
+        <Icon name="plus" size={18} />
+      </button>
+    </div>
+  );
+}
+
+export function LeftForYouCard({ item, talk, onAdd, onThanks, saved }) {
+  return (
+    <article className="card left" aria-label="A talk left for you">
+      <div className="left__tile">
+        <CupIllustration />
+        <figure className="left__note" style={{ margin: 0 }}>
+          <blockquote className="t-hand" style={{ margin: 0 }}>{item.note}</blockquote>
+          <figcaption className="t-micro muted" style={{ fontWeight: 400, fontSize: 10 }}>— {item.from}</figcaption>
+        </figure>
+      </div>
+      <div className="left__body">
+        <h3 className="t-h3" style={{ fontSize: 16 }}>{shortTitle(talk.title, 80)}</h3>
+        <p className="t-caption muted">Day {talk.day} · {talk.start} · {talk.session}</p>
+        <div className="left__actions">
+          <Button onClick={onAdd} aria-pressed={saved}>{saved ? 'Added to my day' : 'Add to my day'}</Button>
+          <Button variant="secondary" onClick={onThanks}>Say thanks</Button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+const TABS = [['today', 'Today'], ['programme', 'Programme'], ['tables', 'Tables'], ['guide', 'Guide'], ['me', 'Me']];
+export function TabBar({ current, onChange }) {
+  return (
+    <nav className="tabbar" aria-label="Main">
+      {TABS.map(([id, label]) => (
+        <button key={id} type="button" className="tab" aria-current={current === id ? 'page' : undefined} onClick={() => onChange(id)}>
+          <Icon name={id} />
+          <span>{label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+// Titles often have a long subtitle after a colon; the card shows the short part.
+export function shortTitle(title, max = 48) {
+  const head = title.split(/:\s/)[0];
+  const t = head.length >= 8 ? head : title;
+  return t.length > max ? t.slice(0, max - 1).trimEnd() + '…' : t;
+}
