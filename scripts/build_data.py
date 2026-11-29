@@ -73,7 +73,7 @@ for key, label, q in THEMES:
     order = [int(i) for i in np.argsort(-s)[:40]]
     themes.append(dict(id=key, label=label, focus=[talks[i]['id'] for i in order]))
 
-json.dump(dict(conference=dict(name=d['conference']['name'], location=d['conference']['location'], licence=d['cc_licence']),
+json.dump(dict(conference=dict(name=d['conference']['name'], location=d['conference']['location'], url=d['conference'].get('url'), accessibilityUrl=d['conference'].get('accessibilityFaqUrl'), licence=d['cc_licence']),
                talks=talks, breaks=breaks, themes=themes), open(f'{out}/programme.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(talks), 'talks', len(breaks), 'breaks')
 for t in themes:

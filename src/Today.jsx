@@ -4,7 +4,7 @@ import { angles, tables, leftForYou, demoNow } from './data/curated.js';
 
 const TILE_CYCLE = ['blue', 'red', 'lilac', 'sage', 'peach', 'sand'];
 
-export default function Today({ data, profile, saved, onToggleSave, onOpenTalk, onNavigate }) {
+export default function Today({ data, profile, saved, joined, onToggleJoin, onToggleSave, onOpenTalk, onNavigate }) {
   const byId = data.byId;
   const now = demoNow;
 
@@ -24,7 +24,8 @@ export default function Today({ data, profile, saved, onToggleSave, onOpenTalk, 
   }, [data, profile.themes]);
 
   const newAngles = profile.themes.flatMap(t => angles[t] ?? []).map(a => ({ angle: a, talk: byId.get(a.id) })).filter(x => x.talk);
-  const nextTable = tables.find(t => t.day === now.day && t.start > now.time);
+  const upcomingTables = tables.filter(t => t.day > now.day || (t.day === now.day && t.start > now.time));
+  const nextTable = upcomingTables.find(t => profile.themes.includes(t.theme)) ?? upcomingTables[0];
   const dow = data.breaks.find(b => b.day === now.day)?.dow ?? '';
   const gift = leftForYou[0];
   const giftTalk = gift && byId.get(gift.talkId);
@@ -61,7 +62,7 @@ export default function Today({ data, profile, saved, onToggleSave, onOpenTalk, 
       {nextTable && (
         <section className="section" aria-labelledby="table-h">
           <SectionHeader id="table-h" title="Next coffee break" subtitle="A small table with a starter question. Leave anytime." action="All tables" onAction={() => onNavigate('tables')} />
-          <div className="section__body"><TableCard table={nextTable} dow={dow} onJoin={() => onNavigate('tables')} /></div>
+          <div className="section__body"><TableCard table={nextTable} dow={data.breaks.find(b => b.day === nextTable.day)?.dow ?? dow} joined={joined.has(nextTable.id)} onJoin={() => onToggleJoin(nextTable.id)} onOpen={() => onNavigate('tables')} /></div>
         </section>
       )}
 

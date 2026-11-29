@@ -22,10 +22,22 @@ export const angles = {
 };
 
 export const tables = [
-  { id: 't1', day: 2, start: '10:30', table: 'Table 4', near: 'near Room 111', people: 3,
-    question: 'Why do we reach for small comforts when we feel stressed?', theme: 'emotion' },
-  { id: 't2', day: 2, start: '15:45', table: 'Table 2', near: 'by the poster hall', people: 2,
-    question: 'Should an AI ever tell you how you feel?', theme: 'ai' },
+  { id: 't1', day: 2, start: '10:30', table: 'Table 4', near: 'near Room 111', people: 3, theme: 'emotion',
+    question: 'Why do we reach for small comforts when we feel stressed?' },
+  { id: 't2', day: 2, start: '10:30', table: 'Table 6', near: 'by the poster hall', people: 2, theme: 'access',
+    question: 'What is one access need you only noticed once someone told you?' },
+  { id: 't3', day: 2, start: '15:45', table: 'Table 2', near: 'by the poster hall', people: 4, theme: 'ai',
+    question: 'Should an AI ever tell you how you feel?' },
+  { id: 't4', day: 2, start: '15:45', table: 'Table 9', near: 'near Room 124', people: 2, theme: 'methods',
+    question: 'What was the strangest prototype you ever made, and what did it teach you?' },
+  { id: 't5', day: 3, start: '10:30', table: 'Table 3', near: 'near the Banquet Hall', people: 3, theme: 'learning',
+    question: 'What did you learn this year that changed how you teach?' },
+  { id: 't6', day: 3, start: '10:30', table: 'Table 5', near: 'near Room 112', people: 2, theme: 'xr',
+    question: 'When did a virtual body ever feel like yours?' },
+  { id: 't7', day: 3, start: '15:45', table: 'Table 1', near: 'by the coffee station', people: 3, theme: 'social',
+    question: 'Which online community taught you the most, and why?' },
+  { id: 't8', day: 3, start: '15:45', table: 'Table 8', near: 'near Room 121', people: 2, theme: 'health',
+    question: 'What does "care" look like in the systems you build?' },
 ];
 
 export const leftForYou = [

@@ -1,0 +1,123 @@
+import { useEffect, useRef, useState } from 'react';
+import { Button, SectionHeader, TableCard } from './components.jsx';
+import { tables as seedTables, demoNow } from './data/curated.js';
+
+const TABLE_SPOTS = ['by the coffee station', 'near the main stairs', 'by the poster hall'];
+
+export function allTables(store) {
+  return [...seedTables, ...(store.tables ?? [])];
+}
+
+export default function Tables({ data, store, setStore, draft, clearDraft }) {
+  const [open, setOpen] = useState(null);
+  const joined = new Set(store.joined ?? []);
+  const list = allTables(store);
+  const upcoming = data.breaks.filter(b => b.kind === 'Coffee break' && (b.day > demoNow.day || (b.day === demoNow.day && b.start > demoNow.time)));
+  const groups = upcoming.map(b => ({ b, items: list.filter(t => t.day === b.day && t.start === b.start) })).filter(g => g.items.length);
+  const mine = list.filter(t => joined.has(t.id));
+
+  const toggleJoin = (id) => setStore(s => {
+    const cur = new Set(s.joined ?? []); cur.has(id) ? cur.delete(id) : cur.add(id);
+    return { ...s, joined: [...cur] };
+  });
+
+  const start = ({ question, slot }) => {
+    const [day, time] = slot.split('|');
+    const id = 'mine-' + Date.now();
+    const n = (store.tables ?? []).length;
+    setStore(s => ({ ...s, tables: [...(s.tables ?? []), { id, day: +day, start: time, table: `Table ${11 + n}`, near: TABLE_SPOTS[n % 3], people: 1, question, mine: true }], joined: [...(s.joined ?? []), id] }));
+    clearDraft();
+  };
+
+  return (
+    <main className="screen" aria-labelledby="tables-title">
+      <header className="header">
+        <h1 id="tables-title" className="t-display">Tables</h1>
+        <p className="t-body muted">Small, optional meet-ups at coffee breaks. Three to five people, about fifteen minutes, one question to start.</p>
+      </header>
+
+      {draft != null && <StartTable question={draft} breaks={upcoming} onStart={start} onCancel={clearDraft} />}
+
+      {mine.length > 0 && (
+        <section className="section" aria-labelledby="mine-h">
+          <SectionHeader id="mine-h" title="Your tables" subtitle="Tap a table to see where it is and how to say hello." />
+          <ul className="section__body stack">
+            {mine.map(t => <li key={t.id}><TableCard table={t} dow={dowOf(data, t.day)} joined onJoin={() => setOpen(t)} onOpen={() => setOpen(t)} /></li>)}
+          </ul>
+        </section>
+      )}
+
+      {groups.map(({ b, items }) => (
+        <section key={b.day + b.start} className="section" aria-labelledby={`g-${b.day}-${b.start}`}>
+          <SectionHeader id={`g-${b.day}-${b.start}`} title={`${b.dow} · ${b.start}`} subtitle={`Day ${b.day} coffee break, until ${b.end}`} />
+          <ul className="section__body stack">
+            {items.filter(t => !joined.has(t.id)).map(t => (
+              <li key={t.id}><TableCard table={t} dow={b.dow} joined={false} onJoin={() => { toggleJoin(t.id); setOpen(t); }} onOpen={() => setOpen(t)} /></li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <div className="section__body">
+        {draft == null && <StartTable compact breaks={upcoming} onStart={start} />}
+      </div>
+
+      {open && <TableSheet table={open} dow={dowOf(data, open.day)} joined={joined.has(open.id)}
+        onToggle={() => toggleJoin(open.id)} onClose={() => setOpen(null)} />}
+    </main>
+  );
+}
+
+const dowOf = (data, day) => data.breaks.find(b => b.day === day)?.dow ?? '';
+
+function StartTable({ question = '', breaks, onStart, onCancel, compact }) {
+  const [q, setQ] = useState(question);
+  const [slot, setSlot] = useState(breaks[0] ? `${breaks[0].day}|${breaks[0].start}` : '');
+  const [openForm, setOpenForm] = useState(!compact);
+  useEffect(() => setQ(question), [question]);
+  if (!openForm) return <Button variant="secondary" onClick={() => setOpenForm(true)}>Start a table with your own question</Button>;
+  return (
+    <form className="card start" onSubmit={(e) => { e.preventDefault(); if (q.trim() && slot) { onStart({ question: q.trim(), slot }); setQ(''); if (compact) setOpenForm(false); } }}>
+      <h2 className="t-h3">Start a table</h2>
+      <label htmlFor="tq" className="t-micro">Starter question</label>
+      <textarea id="tq" rows={2} maxLength={120} value={q} onChange={e => setQ(e.target.value)} placeholder="A question people can answer in a minute" />
+      <label htmlFor="ts" className="t-micro">When</label>
+      <select id="ts" className="input" value={slot} onChange={e => setSlot(e.target.value)}>
+        {breaks.map(b => <option key={b.day + b.start} value={`${b.day}|${b.start}`}>Day {b.day} · {b.dow} {b.start}</option>)}
+      </select>
+      <p className="t-caption muted">We pick a spot near the coffee and show your table to people who share the thought.</p>
+      <div className="sheet__actions">
+        {(onCancel || compact) && <Button variant="secondary" onClick={() => (onCancel ? onCancel() : setOpenForm(false))}>Cancel</Button>}
+        <Button type="submit" disabled={!q.trim()}>Start table</Button>
+      </div>
+    </form>
+  );
+}
+
+function TableSheet({ table, dow, joined, onToggle, onClose }) {
+  const ref = useRef(null);
+  useEffect(() => { const d = ref.current; d?.showModal(); return () => d?.open && d.close(); }, []);
+  return (
+    <dialog ref={ref} className="sheet" aria-labelledby="ts-h" onClose={onClose} onCancel={onClose}>
+      <div className="sheet__inner">
+        <p className="t-micro onboard__kicker">Day {table.day} · {dow} {table.start} · {table.table}</p>
+        <h2 id="ts-h" className="t-h2">{joined ? 'You are at this table' : 'Join this table?'}</h2>
+        <figure className="napkin">
+          <figcaption className="t-caption muted">Starter question</figcaption>
+          <blockquote className="t-hand">{table.question}</blockquote>
+        </figure>
+        <ul className="tips">
+          <li><strong>Where:</strong> {table.table}, {table.near}. Look for the yellow cup sign.</li>
+          <li><strong>Saying hello:</strong> "Is this the side table?" is the whole introduction.</li>
+          <li><strong>Leaving:</strong> stay fifteen minutes or five. "I'm heading to the next talk, lovely to meet you" is always fine.</li>
+        </ul>
+        <p className="t-caption muted">{table.people + (joined && !table.mine ? 1 : 0)} people so far · only your first name is shown, if you gave one.</p>
+        <div className="sheet__actions">
+          <Button variant="secondary" onClick={() => { if (joined) onToggle(); ref.current.close(); }}>{joined ? 'Leave this table' : 'Not now'}</Button>
+          {joined ? <Button onClick={() => ref.current.close()}>See you there</Button>
+            : <Button onClick={() => { onToggle(); }}>Join table</Button>}
+        </div>
+      </div>
+    </dialog>
+  );
+}

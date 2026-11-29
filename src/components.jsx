@@ -8,6 +8,7 @@ const ICONS = {
   me: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></>,
   search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>,
   plus: <path d="M12 5v14M5 12h14" />,
+  check: <path d="m5 12 5 5 9-10" />,
 };
 
 export function Icon({ name, size = 20 }) {
@@ -79,22 +80,22 @@ export function AngleCard({ talk, angle, onOpen }) {
   );
 }
 
-export function TableCard({ table, dow, onJoin }) {
+export function TableCard({ table, dow, onJoin, onOpen, joined = false }) {
   return (
-    <div className="card table">
+    <div className={`card table ${joined ? 'is-joined' : ''}`}>
       <div className="timeblock" aria-hidden="true">
         <div className="timeblock__day">{dow.toUpperCase()}</div>
         <div className="timeblock__time">{table.start}</div>
         <div className="timeblock__kind">Break</div>
       </div>
-      <div className="table__content">
-        <p className="t-caption muted">{table.people} people are thinking about this</p>
-        <p className="t-h3">{table.question}</p>
-        <p className="table__place">{table.table} · {table.near}</p>
-      </div>
-      <button type="button" className="round-btn" onClick={onJoin}
-        aria-label={`Join ${table.table} at ${table.start}: ${table.question}`}>
-        <Icon name="plus" size={22} />
+      <button type="button" className="table__content" onClick={onOpen ?? onJoin}>
+        <span className="t-caption muted">{joined ? "You're at this table" : `${table.people} ${table.people === 1 ? 'person is' : 'people are'} thinking about this`}</span>
+        <span className="t-h3">{table.question}</span>
+        <span className="table__place">{table.table} · {table.near}</span>
+      </button>
+      <button type="button" className={`round-btn ${joined ? 'is-on' : ''}`} onClick={onJoin} aria-pressed={joined}
+        aria-label={`${joined ? 'Joined' : 'Join'} ${table.table} at ${dow} ${table.start}: ${table.question}`}>
+        <Icon name={joined ? 'check' : 'plus'} size={22} />
       </button>
     </div>
   );

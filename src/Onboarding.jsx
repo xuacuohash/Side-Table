@@ -28,7 +28,7 @@ export default function Onboarding({ themes, initial, onDone }) {
 
       {step === 0 && (
         <section className="onboard__body onboard__welcome">
-          <img src={`${import.meta.env.BASE_URL}illustrations/cup.svg`} alt="" width="200" height="233" className="onboard__art" />
+          <img src={`${import.meta.env.BASE_URL}illustrations/side-table.svg`} alt="" width="280" height="245" className="onboard__art" />
           <p className="t-micro onboard__kicker">Side Table · for CHI</p>
           <h1 className="t-display" tabIndex={-1} ref={headingRef}>CHI is big.<br />Start small.</h1>
           <p className="t-body muted">Thousands of people, thousands of talks. Side Table helps you find your way, especially if you are new to CHI or would rather not start with small talk.</p>

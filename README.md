@@ -1,4 +1,4 @@
-# CHI Companion (working title)
+# Side Table — for CHI
 
 A mobile web app for the **ACM CHI 2027 Digital Experience Competition**, designed for
 first-time and introverted attendees. It helps people find talks without getting stuck

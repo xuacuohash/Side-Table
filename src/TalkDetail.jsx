@@ -4,7 +4,7 @@ import { angles, thoughts as seedThoughts, leaveTargets } from './data/curated.j
 
 const TABLE_THRESHOLD = 3;
 
-export default function TalkDetail({ talk, saved, onToggleSave, onBack, store, setStore, onNavigate }) {
+export default function TalkDetail({ talk, saved, onToggleSave, onBack, store, setStore, onStartTable }) {
   const [expanded, setExpanded] = useState(false);
   const [draft, setDraft] = useState('');
   const [leaving, setLeaving] = useState(false);
@@ -79,7 +79,7 @@ export default function TalkDetail({ talk, saved, onToggleSave, onBack, store, s
           {ripe && (
             <div className="card ripe" role="status">
               <p className="t-body"><strong>{ripe.count} people</strong> are thinking about the same thing.</p>
-              <Button onClick={() => onNavigate('tables')}>Start a coffee table</Button>
+              <Button onClick={() => onStartTable(ripe.text)}>Start a coffee table</Button>
             </div>
           )}
           {list.length === 0 && <p className="t-small muted">No thoughts yet. Yours could be the first.</p>}
