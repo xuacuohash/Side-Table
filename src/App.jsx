@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Today from './Today.jsx';
+import TalkDetail from './TalkDetail.jsx';
 import { TabBar } from './components.jsx';
 
 const STORE = 'chi-companion:v1';
@@ -10,6 +11,7 @@ export default function App() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [tab, setTab] = useState('today');
+  const [openTalk, setOpenTalk] = useState(null);
   const [stored, setStored] = useState(() => ({ profile: { name: '', themes: ['emotion'] }, saved: [], ...load() }));
 
   useEffect(() => {
@@ -23,15 +25,20 @@ export default function App() {
   const saved = new Set(stored.saved);
   const toggleSave = (id) => setStored(s => ({ ...s, saved: s.saved.includes(id) ? s.saved.filter(x => x !== id) : [...s.saved, id] }));
 
+  const go = (t) => { setOpenTalk(null); setTab(t); window.scrollTo(0, 0); };
+
   if (error) return <p className="t-body" style={{ padding: 24 }}>Could not load the programme. Please refresh.</p>;
   if (!data) return <p className="t-body muted" style={{ padding: 24 }} role="status">Loading the programme…</p>;
 
   return (
     <div className="app">
-      {tab === 'today'
-        ? <Today data={data} profile={stored.profile} saved={saved} onToggleSave={toggleSave} onOpenTalk={() => {}} onNavigate={setTab} />
-        : <main className="screen" style={{ padding: 24 }}><h1 className="t-display">{tab[0].toUpperCase() + tab.slice(1)}</h1><p className="t-body muted">Coming next.</p></main>}
-      <TabBar current={tab} onChange={setTab} />
+      {openTalk
+        ? <TalkDetail talk={openTalk} saved={saved.has(openTalk.id)} onToggleSave={toggleSave} onBack={() => setOpenTalk(null)}
+            store={stored} setStore={setStored} onNavigate={go} />
+        : tab === 'today'
+          ? <Today data={data} profile={stored.profile} saved={saved} onToggleSave={toggleSave} onOpenTalk={setOpenTalk} onNavigate={go} />
+          : <main className="screen" style={{ padding: 24 }}><h1 className="t-display">{tab[0].toUpperCase() + tab.slice(1)}</h1><p className="t-body muted">Coming next.</p></main>}
+      <TabBar current={tab} onChange={go} />
       <footer className="sr-only">Programme data © ACM CHI, licensed under CC BY-NC-SA 4.0.</footer>
     </div>
   );

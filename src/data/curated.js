@@ -35,3 +35,20 @@ export const leftForYou = [
 
 // Demo clock: the prototype pretends it is Day 2, 09:40 at CHI.
 export const demoNow = { day: 2, time: '09:40' };
+
+// DEMO thoughts left by other attendees under a talk (keyed by talk ID).
+export const thoughts = {
+  222786: [
+    { id: 'th1', text: 'Is "reflection to action" always good? Sometimes noticing is enough.', meToo: 3 },
+    { id: 'th2', text: 'Would this work for food habits, not just thoughts?', meToo: 1 },
+  ],
+  222948: [
+    { id: 'th3', text: 'Nudging against impulse feels close to dark patterns in reverse. Where is the line?', meToo: 2 },
+  ],
+  222785: [
+    { id: 'th4', text: 'Songwriting as a daily check-in. I want to try this with my students.', meToo: 4 },
+  ],
+};
+
+// People you can leave a talk for, described only by research area (no identities).
+export const leaveTargets = ['Accessibility', 'AI & creativity', 'Health & care', 'XR & the body', 'Social & community', 'Learning & education', 'Design methods', 'Emotion & wellbeing'];

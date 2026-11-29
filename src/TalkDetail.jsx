@@ -1,0 +1,165 @@
+import { useEffect, useRef, useState } from 'react';
+import { Button, Chip, Icon, SectionHeader } from './components.jsx';
+import { angles, thoughts as seedThoughts, leaveTargets } from './data/curated.js';
+
+const TABLE_THRESHOLD = 3;
+
+export default function TalkDetail({ talk, saved, onToggleSave, onBack, store, setStore, onNavigate }) {
+  const [expanded, setExpanded] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [leaving, setLeaving] = useState(false);
+  const headingRef = useRef(null);
+
+  useEffect(() => { window.scrollTo(0, 0); headingRef.current?.focus(); }, [talk.id]);
+
+  const angle = Object.values(angles).flat().find(a => a.id === talk.id);
+  const mine = (store.thoughts ?? []).filter(t => t.talkId === talk.id);
+  const meToo = new Set(store.meToo ?? []);
+  const list = [...mine.map(t => ({ ...t, mine: true, meToo: 0 })), ...(seedThoughts[talk.id] ?? [])]
+    .map(t => ({ ...t, count: t.meToo + (meToo.has(t.id) ? 1 : 0) }));
+  const ripe = list.find(t => t.count >= TABLE_THRESHOLD && meToo.has(t.id));
+  const leftHere = (store.left ?? []).find(l => l.talkId === talk.id);
+
+  const toggleMeToo = (id) => setStore(s => {
+    const cur = new Set(s.meToo ?? []); cur.has(id) ? cur.delete(id) : cur.add(id);
+    return { ...s, meToo: [...cur] };
+  });
+  const share = (e) => {
+    e.preventDefault();
+    const text = draft.trim(); if (!text) return;
+    setStore(s => ({ ...s, thoughts: [...(s.thoughts ?? []), { id: 'me-' + Date.now(), talkId: talk.id, text }] }));
+    setDraft('');
+  };
+
+  const short = talk.abstract.length > 320 && !expanded;
+  const authors = talk.authors.join(', ') + (talk.moreAuthors ? ` and ${talk.moreAuthors} more` : '');
+
+  return (
+    <main className="screen detail">
+      <div className="detail__bar">
+        <button type="button" className="back" onClick={onBack}><span aria-hidden="true">←</span> Back</button>
+      </div>
+
+      <header className="detail__head">
+        <div className="detail__meta">
+          <Chip tone="dark">Day {talk.day} · {talk.dow} {talk.start}</Chip>
+          <Chip tone="lilac">{talk.room}</Chip>
+          <Chip tone="lilac">{talk.type === 'Posters' ? 'Poster' : talk.type === 'Interactive Demos' ? 'Demo' : talk.type}</Chip>
+        </div>
+        <h1 className="t-h1" tabIndex={-1} ref={headingRef}>{talk.title}</h1>
+        <p className="t-caption muted">{authors}</p>
+        <p className="t-caption">Session: {talk.session}</p>
+      </header>
+
+      {angle && (
+        <aside className="bridge" aria-label="Why this is on your list">
+          <Chip>Shared thread · {angle.thread}</Chip>
+          <p className="t-body">{angle.bridge}</p>
+        </aside>
+      )}
+
+      <section className="section__body detail__abstract" aria-label="Abstract">
+        <p className={`t-body ${short ? 'clamp-6' : ''}`}>{talk.abstract}</p>
+        {talk.abstract.length > 320 && (
+          <button type="button" className="section__action" onClick={() => setExpanded(v => !v)} aria-expanded={expanded}>
+            {expanded ? 'Show less' : 'Read the full abstract'}
+          </button>
+        )}
+      </section>
+
+      <div className="section__body detail__actions">
+        <Button onClick={() => onToggleSave(talk.id)} aria-pressed={saved}>{saved ? 'Added to my day' : 'Add to my day'}</Button>
+        <Button variant="secondary" onClick={() => setLeaving(true)}>{leftHere ? 'Left for someone' : 'Leave it for someone'}</Button>
+        {talk.doi && <a className="section__action detail__doi" href={talk.doi} target="_blank" rel="noreferrer">Open in ACM Digital Library ↗</a>}
+      </div>
+
+      <section className="section" aria-labelledby="thoughts-h">
+        <SectionHeader id="thoughts-h" title="Thoughts" subtitle="Short notes from people at this talk. No names, just ideas." />
+        <div className="section__body thoughts">
+          {ripe && (
+            <div className="card ripe" role="status">
+              <p className="t-body"><strong>{ripe.count} people</strong> are thinking about the same thing.</p>
+              <Button onClick={() => onNavigate('tables')}>Start a coffee table</Button>
+            </div>
+          )}
+          {list.length === 0 && <p className="t-small muted">No thoughts yet. Yours could be the first.</p>}
+          <ul className="thought-list">
+            {list.map(t => (
+              <li key={t.id} className="card thought">
+                <p className="t-body">{t.text}</p>
+                <div className="thought__foot">
+                  <span className="t-caption muted">{t.mine ? 'You' : 'Someone here'}</span>
+                  {!t.mine && (
+                    <button type="button" className={`metoo ${meToo.has(t.id) ? 'is-on' : ''}`} aria-pressed={meToo.has(t.id)} onClick={() => toggleMeToo(t.id)}>
+                      Me too · {t.count}
+                    </button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <form className="compose" onSubmit={share}>
+            <label htmlFor="thought" className="t-micro">Share a thought or question</label>
+            <textarea id="thought" rows={3} maxLength={200} value={draft} onChange={e => setDraft(e.target.value)}
+              placeholder="What did this make you think of?" />
+            <div className="compose__foot">
+              <span className="t-caption muted" aria-live="polite">{200 - draft.length} characters left</span>
+              <Button type="submit" disabled={!draft.trim()}>Share</Button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      {leaving && <LeaveSheet talk={talk} onClose={() => setLeaving(false)}
+        onLeave={(entry) => { setStore(s => ({ ...s, left: [...(s.left ?? []).filter(l => l.talkId !== talk.id), entry] })); }} existing={leftHere} />}
+    </main>
+  );
+}
+
+function LeaveSheet({ talk, onClose, onLeave, existing }) {
+  const ref = useRef(null);
+  const [target, setTarget] = useState(existing?.target ?? '');
+  const [note, setNote] = useState(existing?.note ?? '');
+  const [done, setDone] = useState(false);
+
+  useEffect(() => { const d = ref.current; d?.showModal(); return () => d?.open && d.close(); }, []);
+
+  const submit = (e) => {
+    e.preventDefault();
+    if (!target) return;
+    onLeave({ talkId: talk.id, target, note: note.trim(), at: Date.now() });
+    setDone(true);
+  };
+
+  return (
+    <dialog ref={ref} className="sheet" aria-labelledby="leave-h" onClose={onClose} onCancel={onClose}>
+      {done ? (
+        <div className="sheet__inner">
+          <h2 id="leave-h" className="t-h2">Left at the counter</h2>
+          <p className="t-body muted">Someone in <strong>{target}</strong> who hasn't found this talk yet will see it, with your note. They won't see who you are.</p>
+          <Button onClick={() => ref.current.close()}>Done</Button>
+        </div>
+      ) : (
+        <form className="sheet__inner" onSubmit={submit}>
+          <h2 id="leave-h" className="t-h2">Leave it for someone</h2>
+          <p className="t-small muted">Like a coffee paid forward. Pick who might enjoy this talk and add a short note.</p>
+          <fieldset className="choices">
+            <legend className="t-micro">Someone working on</legend>
+            {leaveTargets.map(t => (
+              <label key={t} className={`choice ${target === t ? 'is-on' : ''}`}>
+                <input type="radio" name="target" value={t} checked={target === t} onChange={() => setTarget(t)} className="sr-only" />
+                {t}
+              </label>
+            ))}
+          </fieldset>
+          <label htmlFor="note" className="t-micro">Your note (optional)</label>
+          <textarea id="note" rows={3} maxLength={140} value={note} onChange={e => setNote(e.target.value)} placeholder="Why might they like it?" />
+          <div className="sheet__actions">
+            <Button variant="secondary" onClick={() => ref.current.close()}>Cancel</Button>
+            <Button type="submit" disabled={!target}>Leave it</Button>
+          </div>
+        </form>
+      )}
+    </dialog>
+  );
+}
