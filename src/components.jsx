@@ -57,7 +57,7 @@ export function TalkCard({ talk, tile = 'blue', onOpen }) {
       aria-label={`${talk.title}. ${talk.session}. Day ${talk.day}, ${talk.start}, ${talk.room}`}>
       <span className="talk__label">Day {talk.day} · {talk.start}</span>
       <span className="talk__paper" aria-hidden="true">
-        <span className="t-paper clamp-4">{shortTitle(talk.title)}</span>
+        <span className="t-paper clamp-5">{shortTitle(talk.title)}</span>
         <span className="talk__session clamp-2">{talk.session}</span>
       </span>
     </button>
@@ -88,13 +88,13 @@ export function TableCard({ table, dow, onJoin }) {
         <div className="timeblock__kind">Break</div>
       </div>
       <div className="table__content">
-        <p className="t-micro muted" style={{ fontWeight: 400 }}>{table.people} people are thinking about this</p>
-        <p className="t-h3" style={{ fontSize: 15, lineHeight: '20px' }}>{table.question}</p>
+        <p className="t-caption muted">{table.people} people are thinking about this</p>
+        <p className="t-h3">{table.question}</p>
         <p className="table__place">{table.table} · {table.near}</p>
       </div>
       <button type="button" className="round-btn" onClick={onJoin}
         aria-label={`Join ${table.table} at ${table.start}: ${table.question}`}>
-        <Icon name="plus" size={18} />
+        <Icon name="plus" size={22} />
       </button>
     </div>
   );
@@ -107,11 +107,11 @@ export function LeftForYouCard({ item, talk, onAdd, onThanks, saved }) {
         <CupIllustration />
         <figure className="left__note" style={{ margin: 0 }}>
           <blockquote className="t-hand" style={{ margin: 0 }}>{item.note}</blockquote>
-          <figcaption className="t-micro muted" style={{ fontWeight: 400, fontSize: 10 }}>— {item.from}</figcaption>
+          <figcaption className="t-caption muted">— {item.from}</figcaption>
         </figure>
       </div>
       <div className="left__body">
-        <h3 className="t-h3" style={{ fontSize: 16 }}>{shortTitle(talk.title, 80)}</h3>
+        <h3 className="t-h3">{shortTitle(talk.title, 80)}</h3>
         <p className="t-caption muted">Day {talk.day} · {talk.start} · {talk.session}</p>
         <div className="left__actions">
           <Button onClick={onAdd} aria-pressed={saved}>{saved ? 'Added to my day' : 'Add to my day'}</Button>
