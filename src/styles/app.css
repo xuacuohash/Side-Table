@@ -191,3 +191,4 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .guide__body { padding: 0 var(--s16) var(--s16); display: flex; flex-direction: column; gap: var(--s8); font: 400 15px/24px var(--sans); }
 .guide__body ul { margin: 0; padding-left: var(--s16); display: flex; flex-direction: column; gap: var(--s8); }
 .quote { font-family: var(--hand); font-size: 22px; line-height: 24px; }
+::placeholder { color: var(--subtle); opacity: 1; }

@@ -8,7 +8,7 @@
   --field: #F1EDE3;       /* search field */
   --ink: #262626;         /* primary text, primary button */
   --muted: #6B6B6B;       /* secondary text (4.9:1 on cream) */
-  --subtle: #757064;      /* placeholder, inactive tabs (4.6:1 on cream) */
+  --subtle: #66615A;      /* placeholder, inactive tabs (>=5:1 on cream and on the search field) */
   --line: #E8E3D6;        /* hairlines */
   --accent: #F6DE6E;      /* butter yellow */
   --link: #3E6E73;        /* teal links */

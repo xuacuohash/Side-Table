@@ -27,7 +27,7 @@ export default function Today({ data, profile, saved, joined, onToggleJoin, onTo
   const upcomingTables = tables.filter(t => t.day > now.day || (t.day === now.day && t.start > now.time));
   const nextTable = upcomingTables.find(t => profile.themes.includes(t.theme)) ?? upcomingTables[0];
   const dow = data.breaks.find(b => b.day === now.day)?.dow ?? '';
-  const gift = leftForYou[0];
+  const gift = profile.themes.map(t => leftForYou.find(l => l.theme === t)).find(Boolean) ?? leftForYou[0];
   const giftTalk = gift && byId.get(gift.talkId);
 
   return (
