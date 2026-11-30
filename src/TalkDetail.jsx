@@ -5,7 +5,8 @@ import { angles, thoughts as seedThoughts, leaveTargets, authorTables, tableNote
 
 const TABLE_THRESHOLD = 3;
 
-export default function TalkDetail({ data, talk, saved, onToggleSave, onBack, store, setStore, onStartTable }) {
+export default function TalkDetail({ data, talk, saved, onToggleSave, onBack, store, setStore, onStartTable, onNavigate }) {
+  const [notice, setNotice] = useState(null);
   const [expanded, setExpanded] = useState(false);
   const [draft, setDraft] = useState('');
   const [leaving, setLeaving] = useState(false);
@@ -28,8 +29,22 @@ export default function TalkDetail({ data, talk, saved, onToggleSave, onBack, st
   const share = (e) => {
     e.preventDefault();
     const text = draft.trim(); if (!text) return;
-    setStore(s => ({ ...s, thoughts: [...(s.thoughts ?? []), { id: 'me-' + Date.now(), talkId: talk.id, text }] }));
+    const id = 'me-' + Date.now();
+    setStore(s => ({ ...s, thoughts: [...(s.thoughts ?? []), { id, talkId: talk.id, text }] }));
     setDraft('');
+    // Prototype only: simulate two people at the talk echoing the thought, and one of them opening a table.
+    // In a deployed version this would arrive from the server.
+    setTimeout(() => {
+      setStore(s => ({ ...s, echoes: { ...(s.echoes ?? {}), [id]: 2 } }));
+      setNotice({ id, text });
+    }, 3500);
+  };
+  const joinEcho = () => {
+    const tid = 'echo-' + notice.id;
+    setStore(s => ({ ...s,
+      tables: [...(s.tables ?? []).filter(t => t.id !== tid), { id: tid, day: 2, start: '10:30', table: 'Table 12', near: 'by the window seats', people: 2, question: notice.text }],
+      joined: [...new Set([...(s.joined ?? []), tid])] }));
+    setNotice(null); onNavigate?.('tables');
   };
 
   const short = talk.abstract.length > 320 && !expanded;
@@ -37,6 +52,15 @@ export default function TalkDetail({ data, talk, saved, onToggleSave, onBack, st
 
   return (
     <main className="screen detail">
+      {notice && (
+        <div className="notice" role="status">
+          <p className="t-small"><strong>2 people said “me too” to your thought.</strong> One of them started a side table for the 10:30 break.</p>
+          <div className="notice__actions">
+            <button type="button" className="notice__go" onClick={joinEcho}>See the table</button>
+            <button type="button" className="notice__later" onClick={() => setNotice(null)}>Later</button>
+          </div>
+        </div>
+      )}
       <div className="detail__bar">
         <button type="button" className="back" onClick={onBack}><span aria-hidden="true">←</span> Back</button>
       </div>
@@ -106,7 +130,7 @@ export default function TalkDetail({ data, talk, saved, onToggleSave, onBack, st
               <li key={t.id} className="card thought">
                 <p className="t-body">{t.text}</p>
                 <div className="thought__foot">
-                  <span className="t-caption muted">{t.mine ? 'You' : 'Someone here'}</span>
+                  <span className="t-caption muted">{t.mine ? (store.echoes?.[t.id] ? `You · ${store.echoes[t.id]} people said me too` : 'You') : 'Someone here'}</span>
                   {!t.mine && (
                     <button type="button" className={`metoo ${meToo.has(t.id) ? 'is-on' : ''}`} aria-pressed={meToo.has(t.id)} onClick={() => toggleMeToo(t.id)}>
                       Me too · {t.count}
