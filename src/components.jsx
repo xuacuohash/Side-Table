@@ -7,6 +7,7 @@ const ICONS = {
   tables: <><path d="M5 9h14l-1.5 11a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z" /><path d="M4 6h16" /><path d="M10 3c-.6 1 .6 1.6 0 2.6M14 3c-.6 1 .6 1.6 0 2.6" /></>,
   guide: <><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z" /><path d="M4 21V5" /></>,
   me: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></>,
+  explore: <><circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="8" r="2.5" /><circle cx="10" cy="18" r="2.5" /><path d="M8.3 7.2 15.6 7.8M7 8.3l2.3 7.4M16.6 10.1l-4.9 6" strokeDasharray="2 2" /></>,
   search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>,
   plus: <path d="M12 5v14M5 12h14" />,
   check: <path d="m5 12 5 5 9-10" />,
@@ -69,7 +70,8 @@ export function TalkCard({ talk, tile = 'blue', onOpen }) {
       <span className="talk__label">{talk.dow} · {talk.start}–{talk.end}</span>
       <span className="talk__paper" aria-hidden="true">
         {talk.video && <Cover id={talk.video} />}
-        <span className={`${talk.video ? 't-paper' : 't-paper-lg'} ${talk.video ? 'clamp-3' : 'clamp-5'}`}>{shortTitle(talk.title, 60)}</span>
+        <span className={talk.video ? 't-paper clamp-3' : 't-paper-lg clamp-3'}>{shortTitle(talk.title, 60)}</span>
+        {!talk.video && <span className="talk__excerpt clamp-4">{excerpt(talk)}</span>}
         <span className="talk__session clamp-3">{talk.session} · {talk.room}</span>
       </span>
     </button>
@@ -112,7 +114,7 @@ export function TableCard({ table, dow, onJoin, onOpen, joined = false }) {
   );
 }
 
-export function LeftForYouCard({ item, talk, onAdd, onThanks, saved }) {
+export function LeftForYouCard({ item, talk, onAdd, onThanks, saved, thanked }) {
   return (
     <article className="card left" aria-label="A talk left for you">
       <div className="left__tile">
@@ -124,17 +126,18 @@ export function LeftForYouCard({ item, talk, onAdd, onThanks, saved }) {
       </div>
       <div className="left__body">
         <h3 className="t-h3">{shortTitle(talk.title, 80)}</h3>
-        <p className="t-caption muted">Day {talk.day} · {talk.start} · {talk.session}</p>
+        <p className="t-caption muted">{talk.dow} {talk.start}–{talk.end} · {talk.session}</p>
         <div className="left__actions">
           <Button onClick={onAdd} aria-pressed={saved}>{saved ? 'Added to my day' : 'Add to my day'}</Button>
-          <Button variant="secondary" onClick={onThanks}>Say thanks</Button>
+          <Button variant="secondary" onClick={onThanks} aria-pressed={thanked} disabled={thanked}>{thanked ? 'Thanks sent ✓' : 'Say thanks'}</Button>
         </div>
+        {thanked && <p className="t-caption muted" role="status">We passed your thanks on. They won't see who you are.</p>}
       </div>
     </article>
   );
 }
 
-const TABS = [['today', 'Today'], ['programme', 'Programme'], ['square', 'Square'], ['guide', 'Guide'], ['me', 'Me']];
+const TABS = [['today', 'Today'], ['explore', 'Explore'], ['square', 'Square'], ['guide', 'Guide'], ['me', 'Me']];
 export function TabBar({ current, onChange }) {
   return (
     <nav className="tabbar" aria-label="Main">
@@ -146,6 +149,14 @@ export function TabBar({ current, onChange }) {
       ))}
     </nav>
   );
+}
+
+// First sentence or two of the abstract, or the subtitle when the title has one.
+export function excerpt(talk) {
+  const sub = talk.title.includes(': ') ? talk.title.split(': ').slice(1).join(': ') : '';
+  if (sub.length > 30) return sub;
+  const s = talk.abstract.split(/(?<=[.!?])\s+/);
+  return (s[0].length < 60 && s[1] ? s[0] + ' ' + s[1] : s[0]);
 }
 
 // Titles often have a long subtitle after a colon; the card shows the short part.

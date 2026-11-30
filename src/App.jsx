@@ -3,9 +3,8 @@ import Today from './Today.jsx';
 import TalkDetail from './TalkDetail.jsx';
 import Onboarding from './Onboarding.jsx';
 import Square from './Square.jsx';
-import ThreadMap from './ThreadMap.jsx';
 import PosterWalk from './PosterWalk.jsx';
-import Programme from './Programme.jsx';
+import Explore from './Explore.jsx';
 import Guide from './Guide.jsx';
 import { Button, TabBar } from './components.jsx';
 
@@ -18,11 +17,11 @@ export default function App() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [tab, setTab] = useState('today');
-  const [progView, setProgView] = useState('search');
+  const [exploreView, setExploreView] = useState('threads');
+  const [mapSel, setMapSel] = useState(null);
   const [openTalk, setOpenTalk] = useState(null);
   const [tableDraft, setTableDraft] = useState(null);
   const [squareView, setSquareView] = useState('board');
-  const [openMap, setOpenMap] = useState(null);
   const [openWalk, setOpenWalk] = useState(false);
   const [store, setStore] = useState(() => ({ ...FRESH, ...load() }));
 
@@ -38,8 +37,9 @@ export default function App() {
   const toggleSave = (id) => setStore(s => ({ ...s, saved: s.saved.includes(id) ? s.saved.filter(x => x !== id) : [...s.saved, id] }));
   const toggleJoin = (id) => setStore(s => ({ ...s, joined: s.joined.includes(id) ? s.joined.filter(x => x !== id) : [...s.joined, id] }));
   const go = (t) => {
-    setOpenTalk(null); setOpenMap(null); setOpenWalk(false);
+    setOpenTalk(null); setOpenWalk(false);
     if (t === 'tables') { setSquareView('tables'); t = 'square'; }
+    if (t === 'search') { setExploreView('search'); t = 'explore'; }
     setTab(t); window.scrollTo(0, 0);
   };
   const openTalkAndKeepPlace = (t) => { setOpenTalk(t); };
@@ -61,15 +61,15 @@ export default function App() {
   if (openTalk) {
     screen = <TalkDetail data={data} talk={openTalk} saved={saved.has(openTalk.id)} onToggleSave={toggleSave} onBack={() => setOpenTalk(null)}
       store={store} setStore={setStore} onNavigate={go} onStartTable={(q) => { setTableDraft(q); go('tables'); }} />;
-  } else if (openMap) {
-    screen = <ThreadMap data={data} profile={store.profile} initial={openMap === true ? undefined : openMap} onBack={() => setOpenMap(null)} onOpenTalk={openTalkAndKeepPlace} />;
   } else if (openWalk) {
     screen = <PosterWalk data={data} profile={store.profile} store={store} setStore={setStore} onBack={() => setOpenWalk(false)} onOpenTalk={openTalkAndKeepPlace} />;
   } else if (tab === 'today') {
-    screen = <Today data={data} profile={store.profile} saved={saved} joined={new Set(store.joined)} onToggleJoin={toggleJoin}
-      onToggleSave={toggleSave} onOpenTalk={setOpenTalk} onNavigate={go} onOpenMap={(id) => setOpenMap(id ?? true)} onOpenWalk={() => setOpenWalk(true)} />;
-  } else if (tab === 'programme') {
-    screen = <Programme data={data} store={store} saved={saved} onOpenTalk={setOpenTalk} view={progView} setView={setProgView} />;
+    screen = <Today data={data} profile={store.profile} saved={saved} thanked={new Set(store.thanked ?? [])}
+      onThank={(id) => setStore(s => ({ ...s, thanked: [...(s.thanked ?? []), id] }))} joined={new Set(store.joined)} onToggleJoin={toggleJoin}
+      onToggleSave={toggleSave} onOpenTalk={setOpenTalk} onNavigate={go} onOpenMap={(id) => { if (id) setMapSel(id); setExploreView('threads'); go('explore'); }} onOpenWalk={() => setOpenWalk(true)} />;
+  } else if (tab === 'explore') {
+    screen = <Explore view={exploreView} setView={setExploreView} data={data} store={store} saved={saved} profile={store.profile}
+      onOpenTalk={setOpenTalk} mapSel={mapSel} setMapSel={setMapSel} />;
   } else if (tab === 'square') {
     screen = <Square view={squareView} setView={setSquareView} data={data} store={store} setStore={setStore} draft={tableDraft}
       clearDraft={() => setTableDraft(null)} onOpenTalk={setOpenTalk} />;
@@ -83,7 +83,7 @@ export default function App() {
           <p className="t-body">Working on</p>
           <div className="choices">{store.profile.themes.map(t => <span key={t} className="choice is-on">{themeLabel(t)}</span>)}</div>
           <p className="t-body muted">{store.saved.length} talks in my day · {store.joined.length} tables · {store.left.length} talks left for others</p>
-          <Button variant="secondary" onClick={() => { setProgView('myday'); go('programme'); }}>See my day</Button>
+          <Button variant="secondary" onClick={() => { setExploreView('myday'); go('explore'); }}>See my day</Button>
           <Button variant="secondary" onClick={() => setStore(s => ({ ...s, profile: { ...s.profile, onboarded: false } }))}>Change my areas or replay the intro</Button>
           <Button variant="secondary" onClick={() => { if (window.confirm('Clear everything Side Table saved on this phone?')) setStore(FRESH); }}>Clear my data</Button>
           <p className="t-caption muted">Side Table has no accounts. Everything above is stored only in this browser on this phone.</p>
@@ -97,7 +97,7 @@ export default function App() {
   return (
     <div className="app">
       {screen}
-      <TabBar current={openTalk || openMap || openWalk ? null : tab} onChange={go} />
+      <TabBar current={tab} onChange={go} />
     </div>
   );
 }

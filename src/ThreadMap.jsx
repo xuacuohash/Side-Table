@@ -9,15 +9,15 @@ export function allThreads(data) {
   return Object.entries(angles).flatMap(([from, list]) => list.map(a => ({ ...a, from, talk: data.byId.get(a.id) }))).filter(t => t.talk);
 }
 
-export default function ThreadMap({ data, profile, onBack, onOpenTalk, initial }) {
+export default function ThreadMap({ data, profile, onOpenTalk, sel: selProp, setSel: setSelProp, embedded }) {
   const mine = profile.themes;
   const [showAll, setShowAll] = useState(false);
   const threads = useMemo(() => allThreads(data), [data]);
   const visible = threads.filter(t => showAll || mine.includes(t.from));
-  const [sel, setSel] = useState(initial ?? visible[0]?.id);
+  const [selLocal, setSelLocal] = useState(visible[0]?.id);
+  const sel = selProp ?? selLocal; const setSel = setSelProp ?? setSelLocal;
   const selected = threads.find(t => t.id === sel);
-  const headingRef = useRef(null);
-  useEffect(() => { window.scrollTo(0, 0); headingRef.current?.focus(); }, []);
+  useEffect(() => { if (!selProp && visible[0]) setSel(visible[0].id); }, []);
 
   const pos = useMemo(() => Object.fromEntries(data.themes.map((t, i) => {
     const a = -Math.PI / 2 + (i * 2 * Math.PI) / data.themes.length;
@@ -39,12 +39,8 @@ export default function ThreadMap({ data, profile, onBack, onOpenTalk, initial }
   });
 
   return (
-    <main className="screen detail" aria-labelledby="map-title">
-      <div className="detail__bar"><button type="button" className="back" onClick={onBack}><span aria-hidden="true">←</span> Back</button></div>
-      <header className="header">
-        <h1 id="map-title" className="t-display" tabIndex={-1} ref={headingRef}>Thread map</h1>
-        <p className="t-body muted">Every line is a question two fields share. Pick a thread to see the talk on the other end.</p>
-      </header>
+    <div className="tmap-wrap">
+      <p className="section__body t-body muted">Every line is a question two fields share. Pick a thread to see the talk on the other end.</p>
 
       <div className="tmap" aria-hidden="true">
         <svg viewBox={`-64 -12 ${SIZE + 128} ${SIZE + 24}`} width="100%" role="presentation">
@@ -97,8 +93,8 @@ export default function ThreadMap({ data, profile, onBack, onOpenTalk, initial }
       )}
 
       <section className="section" aria-labelledby="threads-h">
-        <div className="section__head"><h2 id="threads-h" className="t-h2">All threads shown</h2></div>
-        <ul className="section__body rows">
+        <div className="section__head"><h2 id="threads-h" className="t-h2">Threads on the map</h2></div>
+        <ul className="section__body rows rows--cards">
           {visible.map(t => (
             <li key={t.id} className="rows__item">
               <button type="button" className="row" aria-pressed={t.id === sel} onClick={() => { setSel(t.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
@@ -113,6 +109,6 @@ export default function ThreadMap({ data, profile, onBack, onOpenTalk, initial }
           ))}
         </ul>
       </section>
-    </main>
+    </div>
   );
 }

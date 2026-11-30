@@ -110,7 +110,7 @@ function TableSheet({ table, dow, joined, onToggle, onClose, floor }) {
           <li><strong>Saying hello:</strong> "Is this the side table?" is the whole introduction.</li>
           <li><strong>Leaving:</strong> stay fifteen minutes or five. "I'm heading to the next talk, lovely to meet you" is always fine.</li>
         </ul>
-        {floor && <Where floor={floor} room={`${table.table}, ${table.near}`} compact />}
+        {floor && <Where floor={floor} room={`${table.table}, ${table.near}`} />}
         <p className="t-caption muted">{table.people + (joined && !table.mine ? 1 : 0)} people so far · only your first name is shown, if you gave one.</p>
         {confirming ? (
           <div className="confirm" role="alertdialog" aria-labelledby="confirm-h">

@@ -5,7 +5,7 @@ import { allTables } from './Tables.jsx';
 const PAGE = 30;
 const typeLabel = (t) => ({ Posters: 'Poster', 'Interactive Demos': 'Demo', Journals: 'Journal', Panels: 'Panel', 'Meet-Ups': 'Meet-up' }[t] ?? t);
 
-export default function Programme({ data, store, saved, onOpenTalk, view, setView }) {
+export default function Programme({ data, store, saved, onOpenTalk, view }) {
   const [q, setQ] = useState('');
   const [day, setDay] = useState(0);
   const [limit, setLimit] = useState(PAGE);
@@ -28,15 +28,7 @@ export default function Programme({ data, store, saved, onOpenTalk, view, setVie
   }, [data, store, saved, days]);
 
   return (
-    <main className="screen" aria-labelledby="prog-title">
-      <header className="header">
-        <h1 id="prog-title" className="t-display">Programme</h1>
-        <div className="segmented" role="tablist" aria-label="Programme view">
-          {[['search', 'Search'], ['myday', `My day · ${myDay.length}`]].map(([id, label]) => (
-            <button key={id} role="tab" type="button" aria-selected={view === id} className="segmented__btn" onClick={() => setView(id)}>{label}</button>
-          ))}
-        </div>
-      </header>
+    <>
 
       {view === 'search' ? (
         <section className="section__body prog">
@@ -83,7 +75,7 @@ export default function Programme({ data, store, saved, onOpenTalk, view, setVie
               </ul>}
         </section>
       )}
-    </main>
+    </>
   );
 }
 

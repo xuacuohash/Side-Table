@@ -5,7 +5,7 @@ import { angles, tables, leftForYou, demoNow } from './data/curated.js';
 
 const TILE_CYCLE = ['blue', 'red', 'lilac', 'sage', 'peach', 'sand'];
 
-export default function Today({ data, profile, saved, joined, onToggleJoin, onToggleSave, onOpenTalk, onNavigate, onOpenMap, onOpenWalk }) {
+export default function Today({ data, profile, saved, thanked, onThank, joined, onToggleJoin, onToggleSave, onOpenTalk, onNavigate, onOpenMap, onOpenWalk }) {
   const byId = data.byId;
   const now = demoNow;
 
@@ -42,7 +42,7 @@ export default function Today({ data, profile, saved, joined, onToggleJoin, onTo
           <Chip tone="dark">Day {now.day} · {dow}</Chip>
         </div>
         <p className="t-body muted">Good morning{profile.name ? `, ${profile.name}` : ''}. {focus.length} talks picked for you, and one left by someone else.</p>
-        <button type="button" className="search" onClick={() => onNavigate('programme')}>
+        <button type="button" className="search" onClick={() => onNavigate('search')}>
           <Icon name="search" size={16} /><span className="t-small">Search talks, topics or rooms</span>
         </button>
       </header>
@@ -67,7 +67,7 @@ export default function Today({ data, profile, saved, joined, onToggleJoin, onTo
       )}
 
       <section className="section" aria-labelledby="focus-h">
-        <SectionHeader id="focus-h" title="Your focus" subtitle="Close to the research you told us about." action="View all" onAction={() => onNavigate('programme')} />
+        <SectionHeader id="focus-h" title="Your focus" subtitle="Close to the research you told us about." action="Search all" onAction={() => onNavigate('search')} />
         <ul className="carousel" aria-labelledby="focus-h">
           {focus.map((t, i) => <li key={t.id}><TalkCard talk={t} tile={TILE_CYCLE[i % TILE_CYCLE.length]} onOpen={onOpenTalk} /></li>)}
         </ul>
@@ -103,7 +103,7 @@ export default function Today({ data, profile, saved, joined, onToggleJoin, onTo
         <section className="section" aria-labelledby="left-h">
           <SectionHeader id="left-h" title="Left for you" subtitle="Someone passed this talk on, with a note." />
           <div className="section__body">
-            <LeftForYouCard item={gift} talk={giftTalk} saved={saved.has(giftTalk.id)} onAdd={() => onToggleSave(giftTalk.id)} onThanks={() => {}} />
+            <LeftForYouCard item={gift} talk={giftTalk} saved={saved.has(giftTalk.id)} onAdd={() => onToggleSave(giftTalk.id)} thanked={thanked.has(gift.id)} onThanks={() => onThank(gift.id)} />
           </div>
         </section>
       )}

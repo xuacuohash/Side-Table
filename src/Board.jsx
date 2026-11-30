@@ -78,11 +78,11 @@ export default function Board({ data, store, setStore, onOpenTalk }) {
               <div className="note__actions">
                 <button type="button" className={`metoo ${talkTo.has(n.id) ? 'is-on' : ''}`} aria-pressed={talkTo.has(n.id)}
                   onClick={() => setStore(s => { const c = new Set(s.talkTo ?? []); c.has(n.id) ? c.delete(n.id) : c.add(n.id); return { ...s, talkTo: [...c] }; })}>
-                  {talkTo.has(n.id) ? "You'd talk about this" : "I'd talk about this"}
+                  {talkTo.has(n.id) ? "I'd talk ✓" : "I'd talk about this"}
                 </button>
-                <button type="button" className="metoo" onClick={() => setPicking(n)}>{sent[n.id] ? 'Talk picked ✓' : 'Pick a talk for them'}</button>
+                <button type="button" className="metoo" onClick={() => setPicking(n)} aria-label={sent[n.id] ? 'Talk picked' : 'Pick a talk for them'}>{sent[n.id] ? 'Picked ✓' : 'Pick a talk'}</button>
+                <button type="button" className="note__report t-caption" aria-label="Report this note" onClick={() => setStore(s => ({ ...s, reported: [...(s.reported ?? []), n.id] }))}>Report</button>
               </div>
-              <button type="button" className="note__report t-caption" onClick={() => setStore(s => ({ ...s, reported: [...(s.reported ?? []), n.id] }))}>Report this note</button>
             </article>
           </li>
         ))}

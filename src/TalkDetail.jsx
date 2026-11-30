@@ -86,7 +86,7 @@ export default function TalkDetail({ data, talk, saved, onToggleSave, onBack, st
       <div className="section__body">
         {talk.remote
           ? <p className="t-body muted">This is a remote video presentation. Watch it online any time.</p>
-          : <Where floor={data.floors.find(f => f.id === talk.floor)} room={talk.room} />}
+          : <Where data={data} floor={data.floors.find(f => f.id === talk.floor)} room={talk.room} />}
       </div>
 
       <section className="section" aria-labelledby="thoughts-h">
