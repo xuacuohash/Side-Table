@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Chip, Cover, SectionHeader } from './components.jsx';
 import Where from './Where.jsx';
-import { angles, thoughts as seedThoughts, leaveTargets } from './data/curated.js';
+import { angles, thoughts as seedThoughts, leaveTargets, authorTables } from './data/curated.js';
 
 const TABLE_THRESHOLD = 3;
 
@@ -88,6 +88,8 @@ export default function TalkDetail({ data, talk, saved, onToggleSave, onBack, st
           ? <p className="t-body muted">This is a remote video presentation. Watch it online any time.</p>
           : <Where data={data} floor={data.floors.find(f => f.id === talk.floor)} room={talk.room} />}
       </div>
+
+      <AuthorTable talk={talk} store={store} setStore={setStore} data={data} />
 
       <section className="section" aria-labelledby="thoughts-h">
         <SectionHeader id="thoughts-h" title="Thoughts" subtitle="Short notes from people at this talk. No names, just ideas." />
@@ -177,5 +179,31 @@ function LeaveSheet({ talk, onClose, onLeave, existing }) {
         </form>
       )}
     </dialog>
+  );
+}
+
+function AuthorTable({ talk, store, setStore, data }) {
+  const at = authorTables.find(a => a.talkId === talk.id);
+  const requested = (store.seatRequests ?? []).includes(at?.id);
+  const dow = at && data.breaks.find(b => b.day === at.day)?.dow;
+  return (
+    <section className="section" aria-labelledby="authors-h">
+      <SectionHeader id="authors-h" title="Meet the authors" subtitle="Authors choose whether to host a small table. There are no public contact details or messages." />
+      <div className="section__body">
+        {at ? (
+          <div className="card author-table">
+            <p className="t-micro onboard__kicker">An author is hosting a side table</p>
+            <p className="t-h3">{dow} {at.start} · {at.seats} seats · {at.near}</p>
+            <p className="t-small muted">{at.asked + (requested ? 1 : 0)} people have asked. First-time attendees are seated first; if more people ask than there are seats, seats are drawn by lot the evening before.</p>
+            {requested
+              ? <><Button variant="secondary" onClick={() => setStore(s => ({ ...s, seatRequests: s.seatRequests.filter(x => x !== at.id) }))}>Withdraw my request</Button>
+                  <p className="t-caption" role="status">Requested. You'll hear the evening before. The author never sees a list of names.</p></>
+              : <Button onClick={() => setStore(s => ({ ...s, seatRequests: [...(s.seatRequests ?? []), at.id] }))}>Ask for a seat</Button>}
+          </div>
+        ) : (
+          <p className="t-small muted">The authors haven't opened a table for this talk. You can leave a question in Thoughts below; authors can read them.</p>
+        )}
+      </div>
+    </section>
   );
 }

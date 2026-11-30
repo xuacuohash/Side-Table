@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Button, shortTitle } from './components.jsx';
 import Where from './Where.jsx';
+import PosterPreview from './PosterPreview.jsx';
 import { demoNow } from './data/curated.js';
 
 const QUESTIONS = [
@@ -49,25 +50,30 @@ export default function PosterWalk({ data, profile, store, setStore, onOpenTalk 
         <p className="t-caption muted">Walk {round + 1} of {rounds} · {order.length} posters on site today · <button type="button" className="section__action" style={{ fontSize: 14 }} onClick={nextWalk}>Different posters</button></p>
       </div>
       {first && <div className="section__body"><Where data={data} floor={data.floors.find(f => f.id === first.floor)} room={first.room} /></div>}
-      <ol className="section__body walk">
-        {stops.map((t, i) => {
-          const isDone = done.has(t.id);
-          return (
-            <li key={t.id} className={`walk__stop ${isDone ? 'is-done' : ''}`}>
-              <span className="how__num" aria-hidden="true">{i + 1}</span>
-              <div className="walk__body">
-                <p className="t-caption muted">{profile.themes.includes(t.theme) ? 'Close to your work' : `A new angle · ${label(t.theme)}`} · {t.dow} {t.start}–{t.end}</p>
-                <button type="button" className="walk__title" onClick={() => onOpenTalk(t)}>{shortTitle(t.title, 90)}</button>
-                <p className="walk__q"><span className="sr-only">Question to ask: </span>"{QUESTIONS[i % QUESTIONS.length]}"</p>
-                <Button variant={isDone ? 'primary' : 'secondary'} aria-pressed={isDone}
-                  onClick={() => setStore(s => { const c = new Set(s.walked ?? []); c.has(t.id) ? c.delete(t.id) : c.add(t.id); return { ...s, walked: [...c] }; })}>
-                  {isDone ? 'Visited ✓' : 'Mark as visited'}
-                </Button>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+      <div className="gallery" role="region" aria-label="Poster walk, swipe sideways">
+        <ol className="gallery__wall">
+          {stops.map((t, i) => {
+            const isDone = done.has(t.id);
+            return (
+              <li key={t.id} className={`gallery__stop ${isDone ? 'is-done' : ''}`}>
+                <span className="gallery__num" aria-hidden="true">{i + 1}</span>
+                <button type="button" className="gallery__frame" onClick={() => onOpenTalk(t)} aria-label={`Stop ${i + 1}: ${t.title}. Open details.`}>
+                  <PosterPreview talk={t} />
+                </button>
+                <div className="gallery__caption">
+                  <p className="t-caption muted">{profile.themes.includes(t.theme) ? 'Close to your work' : `A new angle · ${label(t.theme)}`}</p>
+                  <p className="walk__q"><span className="sr-only">Question to ask: </span>"{QUESTIONS[i % QUESTIONS.length]}"</p>
+                  <Button variant={isDone ? 'primary' : 'secondary'} aria-pressed={isDone}
+                    onClick={() => setStore(s => { const c = new Set(s.walked ?? []); c.has(t.id) ? c.delete(t.id) : c.add(t.id); return { ...s, walked: [...c] }; })}>
+                    {isDone ? 'Visited ✓' : 'Mark as visited'}
+                  </Button>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+      <p className="section__body t-caption muted">Previews are laid out from each poster's title and abstract. The real poster is in the hall: {first ? first.room.replace('Area 1 + 2 + 3: ', 'Hall, ') : ''}.</p>
       {stops.length > 0 && stops.every(t => done.has(t.id)) && (
         <div className="section__body"><div className="confirm" role="status">
           <p className="t-body"><strong>Walk done.</strong> Five conversations you didn't have to plan.</p>

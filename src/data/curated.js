@@ -166,3 +166,13 @@ export const demoReplies = [
   { kind: 'pick', talkId: 223105, from: 'someone in design methods', note: 'Different topic, same question about meaning. Thought of you.' },
   { kind: 'talk', from: 'someone in health & care', note: 'I would talk about this at a side table.' },
 ];
+
+// DEMO author tables: authors choose to host a small table. Seats go to first-time attendees first,
+// then by lottery if more people ask than there are seats. No public contact details, no messages.
+export const authorTables = [
+  { id: 'a1', talkId: 222786, day: 3, start: '10:30', seats: 4, asked: 7, near: 'near Room 124' },
+  { id: 'a2', talkId: 223105, day: 3, start: '15:45', seats: 4, asked: 3, near: 'near Room 121' },
+  { id: 'a3', talkId: 222948, day: 2, start: '15:45', seats: 5, asked: 9, near: 'by the poster hall' },
+  { id: 'a4', talkId: 229657, day: 2, start: '15:45', seats: 4, asked: 2, near: 'by the demo area' },
+  { id: 'a5', talkId: 221840, day: 4, start: '10:30', seats: 4, asked: 5, near: 'near the Banquet Hall' },
+];

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, SectionHeader, TableCard } from './components.jsx';
 import Where, { floorOf } from './Where.jsx';
-import { tables as seedTables, demoNow } from './data/curated.js';
+import { tables as seedTables, demoNow, authorTables } from './data/curated.js';
+import { shortTitle } from './components.jsx';
 
 const TABLE_SPOTS = ['by the coffee station', 'near the main stairs', 'by the poster hall'];
 
@@ -9,7 +10,7 @@ export function allTables(store) {
   return [...seedTables, ...(store.tables ?? [])];
 }
 
-export default function Tables({ data, store, setStore, draft, clearDraft, embedded }) {
+export default function Tables({ data, store, setStore, draft, clearDraft, embedded, onOpenTalk }) {
   const [open, setOpen] = useState(null);
   const joined = new Set(store.joined ?? []);
   const list = allTables(store);
@@ -44,6 +45,27 @@ export default function Tables({ data, store, setStore, draft, clearDraft, embed
           </ul>
         </section>
       )}
+
+      <section className="section" aria-labelledby="authors-tables-h">
+        <SectionHeader id="authors-tables-h" title="Hosted by authors" subtitle="Authors who opened a small table. First-time attendees are seated first." />
+        <ul className="section__body rows rows--cards">
+          {authorTables.map(a => {
+            const t = data.byId.get(a.talkId); if (!t) return null;
+            const asked = (store.seatRequests ?? []).includes(a.id);
+            return (
+              <li key={a.id} className="rows__item">
+                <button type="button" className="row" onClick={() => onOpenTalk?.(t)}>
+                  <span className="row__main">
+                    <span className="t-micro">{dowOf(data, a.day)} {a.start} · {a.seats} seats{asked ? ' · you asked' : ''}</span>
+                    <span className="t-body row__title clamp-2">{shortTitle(t.title, 80)}</span>
+                    <span className="t-caption muted">{a.near}</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
       {groups.map(({ b, items }) => (
         <section key={b.day + b.start} className="section" aria-labelledby={`g-${b.day}-${b.start}`}>
@@ -95,6 +117,7 @@ function StartTable({ question = '', breaks, onStart, onCancel, compact }) {
 function TableSheet({ table, dow, joined, onToggle, onClose, floor }) {
   const ref = useRef(null);
   const [confirming, setConfirming] = useState(false);
+  const [lost, setLost] = useState(false);
   useEffect(() => { const d = ref.current; d?.showModal(); return () => d?.open && d.close(); }, []);
   return (
     <dialog ref={ref} className="sheet" aria-labelledby="ts-h" onClose={onClose} onCancel={onClose}>
@@ -111,6 +134,15 @@ function TableSheet({ table, dow, joined, onToggle, onClose, floor }) {
           <li><strong>Leaving:</strong> stay fifteen minutes or five. "I'm heading to the next talk, lovely to meet you" is always fine.</li>
         </ul>
         {floor && <Where floor={floor} room={`${table.table}, ${table.near}`} />}
+        <button type="button" className="section__action" aria-expanded={lost} onClick={() => setLost(v => !v)} style={{ alignSelf: 'flex-start' }}>I can't find it</button>
+        {lost && (
+          <ul className="tips" aria-label="Finding your table">
+            <li>Side tables are standing tables with a <strong>yellow cup sign</strong> and the table number.</li>
+            <li>Go to the coffee station closest to {table.near.replace(/^(near|by) (the )?/, '')}; the tables are within sight of it.</li>
+            <li>Any student volunteer can point you to the side tables.</li>
+            <li>Running late is fine. Tables stay for the whole break.</li>
+          </ul>
+        )}
         <p className="t-caption muted">{table.people + (joined && !table.mine ? 1 : 0)} people so far · only your first name is shown, if you gave one.</p>
         {confirming ? (
           <div className="confirm" role="alertdialog" aria-labelledby="confirm-h">
