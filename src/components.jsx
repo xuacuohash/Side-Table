@@ -67,11 +67,12 @@ export function TalkCard({ talk, tile = 'blue', onOpen }) {
     <button type="button" className={`talk ${dark ? 'talk--dark' : 'talk--light'}`}
       style={{ background: `var(--tile-${tile})` }} onClick={() => onOpen(talk)}
       aria-label={`${talk.title}. ${talk.session}. ${talk.dow} ${talk.start} to ${talk.end}, ${talk.room}`}>
-      <span className="talk__label"><strong>{talk.dow} {talk.start}–{talk.end}</strong><span>{talk.remote ? 'Online' : talk.room.replace('Area 1 + 2 + 3: ', 'Hall · ')}</span></span>
+      <span className="talk__label"><strong>{talk.dow} {talk.start}–{talk.end}</strong></span>
       <span className="talk__paper" aria-hidden="true">
         {talk.video && <Cover id={talk.video} />}
         <span className="talk__title clamp-3">{shortTitle(talk.title, 60)}</span>
         {!talk.video && <span className="talk__excerpt">{excerpt(talk)}</span>}
+        <span className="talk__room">{talk.remote ? 'Online' : talk.room.replace('Area 1 + 2 + 3: ', 'Hall · ')}</span>
       </span>
     </button>
   );
