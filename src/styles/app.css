@@ -309,3 +309,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .tmap__node { cursor: pointer; }
 .segmented__btn { font-size: 14px; }
 .walkpage { display: flex; flex-direction: column; gap: var(--s24); } .walk__intro { display: flex; flex-direction: column; gap: var(--s8); }
+
+/* Carousels respect both page margins: the peeking card is clipped at the right margin line. */
+.carousel { margin: 0 var(--margin); padding: 0 0 var(--s4); scroll-padding: 0; border-radius: var(--r8); }
+.carousel::after { content: none; }
