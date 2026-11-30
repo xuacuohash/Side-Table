@@ -70,7 +70,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* Floating tab bar */
 .tabbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--s24) + env(safe-area-inset-bottom));
-  width: min(345px, calc(100% - 48px)); height: 56px; padding: var(--s4); display: flex; border-radius: var(--rfull);
+  width: calc(100% - var(--margin) * 2); max-width: 398px; height: 56px; padding: var(--s4); display: flex; border-radius: var(--rfull);
   background: rgba(255, 253, 247, 0.94); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
   border: 0.5px solid rgba(232, 227, 214, 0.7); box-shadow: var(--shadow-float); z-index: 10; }
 @media (prefers-reduced-transparency: reduce) { .tabbar { background: var(--paper); backdrop-filter: none; } }
