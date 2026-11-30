@@ -46,9 +46,14 @@ export default function Tables({ data, store, setStore, draft, clearDraft, embed
         </section>
       )}
 
-      <section className="section" aria-labelledby="authors-tables-h">
-        <SectionHeader id="authors-tables-h" title="Hosted by authors" subtitle="Authors who opened a small table. First-time attendees are seated first." />
-        <ul className="section__body rows rows--cards">
+      <details className="section__body fold">
+        <summary className="fold__head">
+          <span className="fold__text">
+            <span className="t-h2">Hosted by authors</span>
+            <span className="t-caption muted">{authorTables.length} small tables opened by authors. First-time attendees are seated first.</span>
+          </span>
+        </summary>
+        <ul className="rows rows--cards fold__body">
           {authorTables.map(a => {
             const t = data.byId.get(a.talkId); if (!t) return null;
             const asked = (store.seatRequests ?? []).includes(a.id);
@@ -65,7 +70,7 @@ export default function Tables({ data, store, setStore, draft, clearDraft, embed
             );
           })}
         </ul>
-      </section>
+      </details>
 
       {groups.map(({ b, items }) => (
         <section key={b.day + b.start} className="section" aria-labelledby={`g-${b.day}-${b.start}`}>

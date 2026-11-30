@@ -365,3 +365,12 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .poster__text { font-size: 12px; line-height: 18px; column-gap: var(--s16); }
 .poster__lead { display: block; -webkit-line-clamp: unset; overflow: visible; }
 .poster__lead span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+
+/* Collapsible section */
+.fold { display: block; }
+.fold__head { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--s16); padding: var(--s16); border-radius: var(--r16); background: var(--surface); border: 1px solid var(--line); min-height: 56px; }
+.fold__head::-webkit-details-marker { display: none; }
+.fold__head::after { content: '+'; flex: none; font: 400 24px/24px var(--sans); color: var(--link); }
+.fold[open] .fold__head::after { content: '–'; }
+.fold__text { flex: 1; display: flex; flex-direction: column; gap: var(--s4); }
+.fold__body { margin-top: var(--s8); }
