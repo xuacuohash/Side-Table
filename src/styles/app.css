@@ -389,3 +389,5 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .notice__later { background: transparent; color: #FBF8EF; box-shadow: inset 0 0 0 1px rgba(251,248,239,.5); }
 @keyframes notice-in { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @media (prefers-reduced-motion: reduce) { .notice { animation: none; } }
+
+.clash { margin: 0; padding: var(--s16); border-radius: var(--r16); background: #FBF0C4; }

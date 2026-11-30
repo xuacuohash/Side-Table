@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Chip, Cover, SectionHeader } from './components.jsx';
 import Where from './Where.jsx';
+import { allTables } from './Tables.jsx';
 import { angles, thoughts as seedThoughts, leaveTargets, authorTables, tableNotes } from './data/curated.js';
 
 const TABLE_THRESHOLD = 3;
@@ -43,7 +44,8 @@ export default function TalkDetail({ data, talk, saved, onToggleSave, onBack, st
     const tid = 'echo-' + notice.id;
     setStore(s => ({ ...s,
       tables: [...(s.tables ?? []).filter(t => t.id !== tid), { id: tid, day: 2, start: '10:30', table: 'Table 12', near: 'by the window seats', people: 2, question: notice.text }],
-      joined: [...new Set([...(s.joined ?? []), tid])] }));
+      // one table per break: joining this one replaces any other table at the same break
+      joined: [...new Set([...(s.joined ?? []).filter(j => !allTables(s).some(t => t.id === j && t.day === 2 && t.start === '10:30')), tid])] }));
     setNotice(null); onNavigate?.('tables');
   };
 

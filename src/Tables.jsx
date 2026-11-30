@@ -15,7 +15,13 @@ export default function Tables({ data, store, setStore, draft, clearDraft, embed
   const [showAllMine, setShowAllMine] = useState(false);
   const joined = new Set(store.joined ?? []);
   const list = allTables(store);
-  const upcoming = data.breaks.filter(b => b.kind === 'Coffee break' && (b.day > demoNow.day || (b.day === demoNow.day && b.start > demoNow.time)));
+  // Some breaks in the feed sit inside a longer break (e.g. 10:35–10:50 inside 10:30–11:15); keep only the outer one.
+  const coffee = data.breaks.filter(b => b.kind === 'Coffee break');
+  const upcoming = coffee
+    .filter(b => !coffee.some(o => o !== b && o.day === b.day && o.start <= b.start && o.end >= b.end && (o.start < b.start || o.end > b.end)))
+    .filter(b => b.day > demoNow.day || (b.day === demoNow.day && b.start > demoNow.time));
+  // You can be at one table per break.
+  const clashFor = (day, start, exceptId) => list.find(t => joined.has(t.id) && t.id !== exceptId && t.day === day && t.start === start);
   const groups = upcoming.map(b => ({ b, items: list.filter(t => t.day === b.day && t.start === b.start) })).filter(g => g.items.length);
   const mine = list.filter(t => joined.has(t.id))
     .sort((a, b) => a.day - b.day || a.start.localeCompare(b.start));
@@ -27,11 +33,15 @@ export default function Tables({ data, store, setStore, draft, clearDraft, embed
     return { ...s, joined: [...cur] };
   });
 
+  const switchTo = (fromId, toId) => setStore(s => ({ ...s, joined: [...(s.joined ?? []).filter(x => x !== fromId), toId] }));
+
   const start = ({ question, slot }) => {
     const [day, time] = slot.split('|');
     const id = 'mine-' + Date.now();
     const n = (store.tables ?? []).length;
-    setStore(s => ({ ...s, tables: [...(s.tables ?? []), { id, day: +day, start: time, table: `Table ${11 + n}`, near: TABLE_SPOTS[n % 3], people: 1, question, mine: true }], joined: [...(s.joined ?? []), id] }));
+    const clash = clashFor(+day, time);
+    setStore(s => ({ ...s, tables: [...(s.tables ?? []), { id, day: +day, start: time, table: `Table ${11 + n}`, near: TABLE_SPOTS[n % 3], people: 1, question, mine: true }],
+      joined: [...(s.joined ?? []).filter(x => x !== clash?.id), id] }));
     clearDraft();
   };
 
@@ -39,7 +49,7 @@ export default function Tables({ data, store, setStore, draft, clearDraft, embed
     <div className="tables">
       <p className="section__body t-body muted">Small, optional meet-ups at coffee breaks. Three to five people, about fifteen minutes, one question to start.</p>
 
-      {draft != null && <StartTable question={draft} breaks={upcoming} onStart={start} onCancel={clearDraft} />}
+      {draft != null && <StartTable question={draft} breaks={upcoming} onStart={start} onCancel={clearDraft} clashFor={clashFor} />}
 
       {mine.length > 0 && (
         <section className="section" aria-labelledby="mine-h">
@@ -83,22 +93,30 @@ export default function Tables({ data, store, setStore, draft, clearDraft, embed
         </ul>
       </details>
 
-      {groups.map(({ b, items }) => (
+      {groups.map(({ b, items }) => {
+        const rest = items.filter(t => !joined.has(t.id));
+        if (!rest.length) return null;
+        const mineHere = clashFor(b.day, b.start);
+        return (
         <section key={b.day + b.start} className="section" aria-labelledby={`g-${b.day}-${b.start}`}>
-          <SectionHeader id={`g-${b.day}-${b.start}`} title={`${b.dow} · ${b.start}`} subtitle={`Day ${b.day} coffee break, until ${b.end}`} />
+          <SectionHeader id={`g-${b.day}-${b.start}`} title={`${b.dow} · ${b.start}`}
+            subtitle={`Day ${b.day} coffee break, until ${b.end}` + (mineHere ? `. You're at ${mineHere.table} for this break.` : '')} />
           <ul className="section__body stack">
-            {items.filter(t => !joined.has(t.id)).map(t => (
-              <li key={t.id}><TableCard table={t} dow={b.dow} joined={false} onJoin={() => { toggleJoin(t.id); setOpen(t); }} onOpen={() => setOpen(t)} /></li>
+            {rest.map(t => (
+              <li key={t.id}><TableCard table={t} dow={b.dow} joined={false} onJoin={() => { if (!clashFor(t.day, t.start)) toggleJoin(t.id); setOpen(t); }} onOpen={() => setOpen(t)} /></li>
             ))}
           </ul>
         </section>
-      ))}
+        );
+      })}
 
       <div className="section__body">
-        {draft == null && <StartTable compact breaks={upcoming} onStart={start} />}
+        {draft == null && <StartTable compact breaks={upcoming} onStart={start} clashFor={clashFor} />}
       </div>
 
       {open && <TableSheet table={open} dow={dowOf(data, open.day)} joined={joined.has(open.id)} floor={floorOf(data, open.near)}
+        clash={joined.has(open.id) ? null : clashFor(open.day, open.start, open.id)}
+        onSwitch={(from) => switchTo(from.id, open.id)}
         onToggle={() => toggleJoin(open.id)} onClose={() => setOpen(null)} />}
     </div>
   );
@@ -106,7 +124,7 @@ export default function Tables({ data, store, setStore, draft, clearDraft, embed
 
 const dowOf = (data, day) => data.breaks.find(b => b.day === day)?.dow ?? '';
 
-function StartTable({ question = '', breaks, onStart, onCancel, compact }) {
+function StartTable({ question = '', breaks, onStart, onCancel, compact, clashFor }) {
   const [q, setQ] = useState(question);
   const [slot, setSlot] = useState(breaks[0] ? `${breaks[0].day}|${breaks[0].start}` : '');
   const [openForm, setOpenForm] = useState(!compact);
@@ -121,6 +139,7 @@ function StartTable({ question = '', breaks, onStart, onCancel, compact }) {
       <select id="ts" className="input" value={slot} onChange={e => setSlot(e.target.value)}>
         {breaks.map(b => <option key={b.day + b.start} value={`${b.day}|${b.start}`}>Day {b.day} · {b.dow} {b.start}</option>)}
       </select>
+      {(() => { const [d, t] = slot.split('|'); const c = clashFor?.(+d, t); return c && <p className="t-caption" role="status">You're at {c.table} for this break. Starting this table moves you here, as host.</p>; })()}
       <p className="t-caption muted">We pick a spot near the coffee and show your table to people who share the thought.</p>
       <div className="sheet__actions">
         {(onCancel || compact) && <Button variant="secondary" onClick={() => (onCancel ? onCancel() : setOpenForm(false))}>Cancel</Button>}
@@ -130,7 +149,7 @@ function StartTable({ question = '', breaks, onStart, onCancel, compact }) {
   );
 }
 
-function TableSheet({ table, dow, joined, onToggle, onClose, floor }) {
+function TableSheet({ table, dow, joined, onToggle, onClose, floor, clash, onSwitch }) {
   const ref = useRef(null);
   const [confirming, setConfirming] = useState(false);
   const [lost, setLost] = useState(false);
@@ -159,6 +178,7 @@ function TableSheet({ table, dow, joined, onToggle, onClose, floor }) {
             <li>Running late is fine. Tables stay for the whole break.</li>
           </ul>
         )}
+        {clash && <p className="t-body clash" role="status">You're already at <strong>{clash.table}</strong> for this break. You can be at one table per break, so joining this one moves you here.</p>}
         <p className="t-caption muted">{table.people + (joined && !table.mine ? 1 : 0)} people so far · only your first name is shown, if you gave one.</p>
         {confirming ? (
           <div className="confirm" role="alertdialog" aria-labelledby="confirm-h">
@@ -172,7 +192,9 @@ function TableSheet({ table, dow, joined, onToggle, onClose, floor }) {
           <div className="sheet__actions">
             {joined
               ? <><Button variant="secondary" onClick={() => setConfirming(true)}>Leave this table</Button><Button onClick={() => ref.current.close()}>See you there</Button></>
-              : <><Button variant="secondary" onClick={() => ref.current.close()}>Not now</Button><Button onClick={() => onToggle()}>Join table</Button></>}
+              : clash
+                ? <><Button variant="secondary" onClick={() => ref.current.close()}>Keep {clash.table}</Button><Button onClick={() => onSwitch(clash)}>Switch to {table.table}</Button></>
+                : <><Button variant="secondary" onClick={() => ref.current.close()}>Not now</Button><Button onClick={() => onToggle()}>Join table</Button></>}
           </div>
         )}
       </div>
