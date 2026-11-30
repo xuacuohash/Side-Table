@@ -42,7 +42,7 @@ export default function TalkDetail({ talk, saved, onToggleSave, onBack, store, s
 
       <header className="detail__head">
         <div className="detail__meta">
-          <Chip tone="dark">Day {talk.day} · {talk.dow} {talk.start}</Chip>
+          <Chip tone="dark">{talk.dow} {talk.start}–{talk.end}</Chip>
           <Chip tone="lilac">{talk.room}</Chip>
           <Chip tone="lilac">{talk.type === 'Posters' ? 'Poster' : talk.type === 'Interactive Demos' ? 'Demo' : talk.type}</Chip>
         </div>

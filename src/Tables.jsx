@@ -96,6 +96,7 @@ function StartTable({ question = '', breaks, onStart, onCancel, compact }) {
 
 function TableSheet({ table, dow, joined, onToggle, onClose }) {
   const ref = useRef(null);
+  const [confirming, setConfirming] = useState(false);
   useEffect(() => { const d = ref.current; d?.showModal(); return () => d?.open && d.close(); }, []);
   return (
     <dialog ref={ref} className="sheet" aria-labelledby="ts-h" onClose={onClose} onCancel={onClose}>
@@ -112,11 +113,21 @@ function TableSheet({ table, dow, joined, onToggle, onClose }) {
           <li><strong>Leaving:</strong> stay fifteen minutes or five. "I'm heading to the next talk, lovely to meet you" is always fine.</li>
         </ul>
         <p className="t-caption muted">{table.people + (joined && !table.mine ? 1 : 0)} people so far · only your first name is shown, if you gave one.</p>
-        <div className="sheet__actions">
-          <Button variant="secondary" onClick={() => { if (joined) onToggle(); ref.current.close(); }}>{joined ? 'Leave this table' : 'Not now'}</Button>
-          {joined ? <Button onClick={() => ref.current.close()}>See you there</Button>
-            : <Button onClick={() => { onToggle(); }}>Join table</Button>}
-        </div>
+        {confirming ? (
+          <div className="confirm" role="alertdialog" aria-labelledby="confirm-h">
+            <p id="confirm-h" className="t-body"><strong>Leave this table?</strong> Your spot opens up for someone else. Nobody is told who left.</p>
+            <div className="sheet__actions">
+              <Button variant="secondary" onClick={() => setConfirming(false)} autoFocus>Stay</Button>
+              <Button onClick={() => { onToggle(); setConfirming(false); ref.current.close(); }}>Yes, leave</Button>
+            </div>
+          </div>
+        ) : (
+          <div className="sheet__actions">
+            {joined
+              ? <><Button variant="secondary" onClick={() => setConfirming(true)}>Leave this table</Button><Button onClick={() => ref.current.close()}>See you there</Button></>
+              : <><Button variant="secondary" onClick={() => ref.current.close()}>Not now</Button><Button onClick={() => onToggle()}>Join table</Button></>}
+          </div>
+        )}
       </div>
     </dialog>
   );

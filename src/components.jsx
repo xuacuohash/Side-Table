@@ -55,11 +55,11 @@ export function TalkCard({ talk, tile = 'blue', onOpen }) {
   return (
     <button type="button" className={`talk ${dark ? 'talk--dark' : 'talk--light'}`}
       style={{ background: `var(--tile-${tile})` }} onClick={() => onOpen(talk)}
-      aria-label={`${talk.title}. ${talk.session}. Day ${talk.day}, ${talk.start}, ${talk.room}`}>
-      <span className="talk__label">Day {talk.day} · {talk.start}</span>
+      aria-label={`${talk.title}. ${talk.session}. ${talk.dow} ${talk.start} to ${talk.end}, ${talk.room}`}>
+      <span className="talk__label">{talk.dow} · {talk.start}–{talk.end}</span>
       <span className="talk__paper" aria-hidden="true">
-        <span className="t-paper clamp-5">{shortTitle(talk.title)}</span>
-        <span className="talk__session clamp-2">{talk.session}</span>
+        <span className="t-paper-lg clamp-5">{shortTitle(talk.title, 60)}</span>
+        <span className="talk__session clamp-3">{talk.session} · {talk.room}</span>
       </span>
     </button>
   );
@@ -93,7 +93,7 @@ export function TableCard({ table, dow, onJoin, onOpen, joined = false }) {
         <span className="t-h3">{table.question}</span>
         <span className="table__place">{table.table} · {table.near}</span>
       </button>
-      <button type="button" className={`round-btn ${joined ? 'is-on' : ''}`} onClick={onJoin} aria-pressed={joined}
+      <button type="button" className={`round-btn ${joined ? 'is-on' : ''}`} onClick={joined ? (onOpen ?? onJoin) : onJoin} aria-pressed={joined}
         aria-label={`${joined ? 'Joined' : 'Join'} ${table.table} at ${dow} ${table.start}: ${table.question}`}>
         <Icon name={joined ? 'check' : 'plus'} size={22} />
       </button>

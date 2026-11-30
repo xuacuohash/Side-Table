@@ -53,7 +53,14 @@ export default function Programme({ data, store, saved, onOpenTalk, view, setVie
           </div>
           <p className="t-caption muted" aria-live="polite">{results.length.toLocaleString()} {results.length === 1 ? 'result' : 'results'}</p>
           <ul className="rows">
-            {results.slice(0, limit).map(t => <Row key={t.id} t={t} saved={saved.has(t.id)} onOpen={onOpenTalk} />)}
+            {groupBySlot(results.slice(0, limit)).map(g => (
+              <li key={g.key} className="slot">
+                <h2 className="slot__head"><span className="t-micro">{g.dow} · {g.start}–{g.end}</span><span className="t-caption muted">{g.items.length} in this list</span></h2>
+                <ul className="rows">
+                  {g.items.map(t => <Row key={t.id} t={t} saved={saved.has(t.id)} onOpen={onOpenTalk} hideTime />)}
+                </ul>
+              </li>
+            ))}
           </ul>
           {results.length > limit && <button type="button" className="section__action" onClick={() => setLimit(limit + PAGE)}>Show more</button>}
         </section>
@@ -66,7 +73,7 @@ export default function Programme({ data, store, saved, onOpenTalk, view, setVie
                   const newDay = i === 0 || myDay[i - 1].day !== x.day;
                   return (
                     <li key={x.kind + x.t.id} className="rows__item">
-                      {newDay && <h2 className="t-h3 rows__day">Day {x.day} · {x.dow}</h2>}
+                      {newDay && <h2 className="t-h3 rows__day">{x.dow} · Day {x.day}</h2>}
                       {x.kind === 'talk'
                         ? <RowButton t={x.t} saved onOpen={onOpenTalk} />
                         : <div className="row row--table"><span className="row__time">{x.start}</span><span><span className="t-micro onboard__kicker">Side table · {x.t.table}</span><span className="t-body row__title">{x.t.question}</span></span></div>}
@@ -80,12 +87,23 @@ export default function Programme({ data, store, saved, onOpenTalk, view, setVie
   );
 }
 
-const Row = ({ t, saved, onOpen }) => <li className="rows__item"><RowButton t={t} saved={saved} onOpen={onOpen} /></li>;
+const Row = ({ t, saved, onOpen, hideTime }) => <li className="rows__item"><RowButton t={t} saved={saved} onOpen={onOpen} hideTime={hideTime} /></li>;
 
-function RowButton({ t, saved, onOpen }) {
+// The feed only has session times, so talks are grouped by session slot rather than shown with a misleading exact time.
+function groupBySlot(list) {
+  const out = []; let cur = null;
+  for (const t of list) {
+    const key = `${t.day}-${t.start}-${t.end}`;
+    if (!cur || cur.key !== key) { cur = { key, dow: t.dow, start: t.start, end: t.end, items: [] }; out.push(cur); }
+    cur.items.push(t);
+  }
+  return out;
+}
+
+function RowButton({ t, saved, onOpen, hideTime }) {
   return (
     <button type="button" className="row" onClick={() => onOpen(t)}>
-      <span className="row__time">{t.dow}<br />{t.start}</span>
+      {!hideTime && <span className="row__time">{t.dow}<br />{t.start}</span>}
       <span className="row__main">
         <span className="t-body row__title clamp-2">{t.title}</span>
         <span className="t-caption muted clamp-2">{typeLabel(t.type)} · {t.session} · {t.room}</span>
