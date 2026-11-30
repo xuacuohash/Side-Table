@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, SectionHeader, TableCard } from './components.jsx';
+import Where, { floorOf } from './Where.jsx';
 import { tables as seedTables, demoNow } from './data/curated.js';
 
 const TABLE_SPOTS = ['by the coffee station', 'near the main stairs', 'by the poster hall'];
@@ -8,7 +9,7 @@ export function allTables(store) {
   return [...seedTables, ...(store.tables ?? [])];
 }
 
-export default function Tables({ data, store, setStore, draft, clearDraft }) {
+export default function Tables({ data, store, setStore, draft, clearDraft, embedded }) {
   const [open, setOpen] = useState(null);
   const joined = new Set(store.joined ?? []);
   const list = allTables(store);
@@ -30,11 +31,8 @@ export default function Tables({ data, store, setStore, draft, clearDraft }) {
   };
 
   return (
-    <main className="screen" aria-labelledby="tables-title">
-      <header className="header">
-        <h1 id="tables-title" className="t-display">Tables</h1>
-        <p className="t-body muted">Small, optional meet-ups at coffee breaks. Three to five people, about fifteen minutes, one question to start.</p>
-      </header>
+    <div className="tables">
+      <p className="section__body t-body muted">Small, optional meet-ups at coffee breaks. Three to five people, about fifteen minutes, one question to start.</p>
 
       {draft != null && <StartTable question={draft} breaks={upcoming} onStart={start} onCancel={clearDraft} />}
 
@@ -62,9 +60,9 @@ export default function Tables({ data, store, setStore, draft, clearDraft }) {
         {draft == null && <StartTable compact breaks={upcoming} onStart={start} />}
       </div>
 
-      {open && <TableSheet table={open} dow={dowOf(data, open.day)} joined={joined.has(open.id)}
+      {open && <TableSheet table={open} dow={dowOf(data, open.day)} joined={joined.has(open.id)} floor={floorOf(data, open.near)}
         onToggle={() => toggleJoin(open.id)} onClose={() => setOpen(null)} />}
-    </main>
+    </div>
   );
 }
 
@@ -94,7 +92,7 @@ function StartTable({ question = '', breaks, onStart, onCancel, compact }) {
   );
 }
 
-function TableSheet({ table, dow, joined, onToggle, onClose }) {
+function TableSheet({ table, dow, joined, onToggle, onClose, floor }) {
   const ref = useRef(null);
   const [confirming, setConfirming] = useState(false);
   useEffect(() => { const d = ref.current; d?.showModal(); return () => d?.open && d.close(); }, []);
@@ -112,6 +110,7 @@ function TableSheet({ table, dow, joined, onToggle, onClose }) {
           <li><strong>Saying hello:</strong> "Is this the side table?" is the whole introduction.</li>
           <li><strong>Leaving:</strong> stay fifteen minutes or five. "I'm heading to the next talk, lovely to meet you" is always fine.</li>
         </ul>
+        {floor && <Where floor={floor} room={`${table.table}, ${table.near}`} compact />}
         <p className="t-caption muted">{table.people + (joined && !table.mine ? 1 : 0)} people so far · only your first name is shown, if you gave one.</p>
         {confirming ? (
           <div className="confirm" role="alertdialog" aria-labelledby="confirm-h">

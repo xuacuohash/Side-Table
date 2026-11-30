@@ -1,5 +1,5 @@
 import { useDeferredValue, useMemo, useState } from 'react';
-import { Icon } from './components.jsx';
+import { Icon, Cover } from './components.jsx';
 import { allTables } from './Tables.jsx';
 
 const PAGE = 30;
@@ -106,8 +106,9 @@ function RowButton({ t, saved, onOpen, hideTime }) {
       {!hideTime && <span className="row__time">{t.dow}<br />{t.start}</span>}
       <span className="row__main">
         <span className="t-body row__title clamp-2">{t.title}</span>
-        <span className="t-caption muted clamp-2">{typeLabel(t.type)} · {t.session} · {t.room}</span>
+        <span className="t-caption muted clamp-2">{t.remote ? 'Video ' + typeLabel(t.type).toLowerCase() : typeLabel(t.type)} · {t.session} · {t.room}</span>
       </span>
+      {t.video && <Cover id={t.video} small />}
       {saved && <span className="row__saved" aria-label="In my day"><Icon name="check" size={16} /></span>}
     </button>
   );

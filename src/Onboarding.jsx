@@ -5,6 +5,7 @@ const STEPS = [
   { title: 'Talks picked for you, and a new angle', body: 'Talks close to your research, plus a few from other fields that ask the same question as you.' },
   { title: 'Ideas before introductions', body: 'Leave a short thought under a talk. Tap Me too on thoughts you share. No names needed.' },
   { title: 'Meet at a side table', body: 'When a few people share a thought, we suggest a small table at the next coffee break, with a question to start.' },
+  { title: 'Be seen, gently', body: 'Pin a note about your work on the Board. Others can offer a chat or pick a talk for you. Only you see the replies.' },
   { title: 'Pass a talk on', body: 'Loved a talk? Leave it for someone you have never met, with a short note. Like a coffee paid forward.' },
 ];
 

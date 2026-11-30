@@ -27,6 +27,19 @@ export default function Guide({ data, onOpenTalk }) {
         </details>
 
         <details>
+          <summary className="t-h3">Floor maps</summary>
+          <div className="guide__body">
+            <p>Paper talks are in numbered rooms. Posters, demos and sponsor booths share the big hall. Tap a map to open it full size.</p>
+            {data.floors.filter(f => f.map).map(f => (
+              <a key={f.id} href={f.map} target="_blank" rel="noreferrer" className="where__map" style={{ borderRadius: 8, border: '1px solid var(--line)' }}>
+                <img src={f.map} alt={`Floor plan of level ${f.name}`} loading="lazy" />
+                <span className="where__open">Level {f.name} ↗</span>
+              </a>
+            ))}
+          </div>
+        </details>
+
+        <details>
           <summary className="t-h3">Starting a conversation</summary>
           <div className="guide__body">
             <p>You don't need a pitch. A question about the room you are both in is enough.</p>

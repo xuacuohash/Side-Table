@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import Today from './Today.jsx';
 import TalkDetail from './TalkDetail.jsx';
 import Onboarding from './Onboarding.jsx';
-import Tables from './Tables.jsx';
+import Square from './Square.jsx';
+import ThreadMap from './ThreadMap.jsx';
+import PosterWalk from './PosterWalk.jsx';
 import Programme from './Programme.jsx';
 import Guide from './Guide.jsx';
 import { Button, TabBar } from './components.jsx';
@@ -19,6 +21,9 @@ export default function App() {
   const [progView, setProgView] = useState('search');
   const [openTalk, setOpenTalk] = useState(null);
   const [tableDraft, setTableDraft] = useState(null);
+  const [squareView, setSquareView] = useState('board');
+  const [openMap, setOpenMap] = useState(null);
+  const [openWalk, setOpenWalk] = useState(false);
   const [store, setStore] = useState(() => ({ ...FRESH, ...load() }));
 
   useEffect(() => {
@@ -32,7 +37,12 @@ export default function App() {
   const saved = new Set(store.saved);
   const toggleSave = (id) => setStore(s => ({ ...s, saved: s.saved.includes(id) ? s.saved.filter(x => x !== id) : [...s.saved, id] }));
   const toggleJoin = (id) => setStore(s => ({ ...s, joined: s.joined.includes(id) ? s.joined.filter(x => x !== id) : [...s.joined, id] }));
-  const go = (t) => { setOpenTalk(null); setTab(t); window.scrollTo(0, 0); };
+  const go = (t) => {
+    setOpenTalk(null); setOpenMap(null); setOpenWalk(false);
+    if (t === 'tables') { setSquareView('tables'); t = 'square'; }
+    setTab(t); window.scrollTo(0, 0);
+  };
+  const openTalkAndKeepPlace = (t) => { setOpenTalk(t); };
 
   if (error) return <p className="t-body" style={{ padding: 24 }}>Could not load the programme. Please check your connection and refresh.</p>;
   if (!data) return <p className="t-body muted" style={{ padding: 24 }} role="status">Loading the programme…</p>;
@@ -49,15 +59,20 @@ export default function App() {
   const themeLabel = (id) => data.themes.find(t => t.id === id)?.label ?? id;
   let screen;
   if (openTalk) {
-    screen = <TalkDetail talk={openTalk} saved={saved.has(openTalk.id)} onToggleSave={toggleSave} onBack={() => setOpenTalk(null)}
+    screen = <TalkDetail data={data} talk={openTalk} saved={saved.has(openTalk.id)} onToggleSave={toggleSave} onBack={() => setOpenTalk(null)}
       store={store} setStore={setStore} onNavigate={go} onStartTable={(q) => { setTableDraft(q); go('tables'); }} />;
+  } else if (openMap) {
+    screen = <ThreadMap data={data} profile={store.profile} initial={openMap === true ? undefined : openMap} onBack={() => setOpenMap(null)} onOpenTalk={openTalkAndKeepPlace} />;
+  } else if (openWalk) {
+    screen = <PosterWalk data={data} profile={store.profile} store={store} setStore={setStore} onBack={() => setOpenWalk(false)} onOpenTalk={openTalkAndKeepPlace} />;
   } else if (tab === 'today') {
     screen = <Today data={data} profile={store.profile} saved={saved} joined={new Set(store.joined)} onToggleJoin={toggleJoin}
-      onToggleSave={toggleSave} onOpenTalk={setOpenTalk} onNavigate={go} />;
+      onToggleSave={toggleSave} onOpenTalk={setOpenTalk} onNavigate={go} onOpenMap={(id) => setOpenMap(id ?? true)} onOpenWalk={() => setOpenWalk(true)} />;
   } else if (tab === 'programme') {
     screen = <Programme data={data} store={store} saved={saved} onOpenTalk={setOpenTalk} view={progView} setView={setProgView} />;
-  } else if (tab === 'tables') {
-    screen = <Tables data={data} store={store} setStore={setStore} draft={tableDraft} clearDraft={() => setTableDraft(null)} />;
+  } else if (tab === 'square') {
+    screen = <Square view={squareView} setView={setSquareView} data={data} store={store} setStore={setStore} draft={tableDraft}
+      clearDraft={() => setTableDraft(null)} onOpenTalk={setOpenTalk} />;
   } else if (tab === 'guide') {
     screen = <Guide data={data} onOpenTalk={setOpenTalk} />;
   } else {
@@ -82,7 +97,7 @@ export default function App() {
   return (
     <div className="app">
       {screen}
-      <TabBar current={openTalk ? null : tab} onChange={go} />
+      <TabBar current={openTalk || openMap || openWalk ? null : tab} onChange={go} />
     </div>
   );
 }

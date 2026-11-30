@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Chip, Icon, SectionHeader } from './components.jsx';
+import { Button, Chip, Cover, SectionHeader } from './components.jsx';
+import Where from './Where.jsx';
 import { angles, thoughts as seedThoughts, leaveTargets } from './data/curated.js';
 
 const TABLE_THRESHOLD = 3;
 
-export default function TalkDetail({ talk, saved, onToggleSave, onBack, store, setStore, onStartTable }) {
+export default function TalkDetail({ data, talk, saved, onToggleSave, onBack, store, setStore, onStartTable }) {
   const [expanded, setExpanded] = useState(false);
   const [draft, setDraft] = useState('');
   const [leaving, setLeaving] = useState(false);
@@ -58,6 +59,15 @@ export default function TalkDetail({ talk, saved, onToggleSave, onBack, store, s
         </aside>
       )}
 
+      {talk.video && (
+        <div className="section__body">
+          <a className="detail__video" href={`https://www.youtube.com/watch?v=${talk.video}`} target="_blank" rel="noreferrer">
+            <Cover id={talk.video} />
+            <span className="section__action">Watch the presentation video ↗</span>
+          </a>
+        </div>
+      )}
+
       <section className="section__body detail__abstract" aria-label="Abstract">
         <p className={`t-body ${short ? 'clamp-6' : ''}`}>{talk.abstract}</p>
         {talk.abstract.length > 320 && (
@@ -71,6 +81,12 @@ export default function TalkDetail({ talk, saved, onToggleSave, onBack, store, s
         <Button onClick={() => onToggleSave(talk.id)} aria-pressed={saved}>{saved ? 'Added to my day' : 'Add to my day'}</Button>
         <Button variant="secondary" onClick={() => setLeaving(true)}>{leftHere ? 'Left for someone' : 'Leave it for someone'}</Button>
         {talk.doi && <a className="section__action detail__doi" href={talk.doi} target="_blank" rel="noreferrer">Open in ACM Digital Library ↗</a>}
+      </div>
+
+      <div className="section__body">
+        {talk.remote
+          ? <p className="t-body muted">This is a remote video presentation. Watch it online any time.</p>
+          : <Where floor={data.floors.find(f => f.id === talk.floor)} room={talk.room} />}
       </div>
 
       <section className="section" aria-labelledby="thoughts-h">

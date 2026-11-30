@@ -3,6 +3,7 @@
 const ICONS = {
   today: <path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />,
   programme: <><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></>,
+  square: <><path d="M5 9h14l-1.5 11a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z" /><path d="M4 6h16" /><path d="M10 3c-.6 1 .6 1.6 0 2.6M14 3c-.6 1 .6 1.6 0 2.6" /></>,
   tables: <><path d="M5 9h14l-1.5 11a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z" /><path d="M4 6h16" /><path d="M10 3c-.6 1 .6 1.6 0 2.6M14 3c-.6 1 .6 1.6 0 2.6" /></>,
   guide: <><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z" /><path d="M4 21V5" /></>,
   me: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></>,
@@ -27,6 +28,15 @@ export function CupIllustration() {
       <rect x="5" y="6" width="30" height="6" rx="2" fill="#262626" />
       <path d="M8.6 21h22.8l-1.1 13H9.7z" fill="#F6DE6E" stroke="#262626" strokeWidth="1.2" />
     </svg>
+  );
+}
+
+export function Cover({ id, small }) {
+  return (
+    <span className={`cover ${small ? 'cover--sm' : ''}`} aria-hidden="true">
+      <img src={`https://i.ytimg.com/vi/${id}/mqdefault.jpg`} alt="" loading="lazy" />
+      <span className="cover__play" />
+    </span>
   );
 }
 
@@ -58,7 +68,8 @@ export function TalkCard({ talk, tile = 'blue', onOpen }) {
       aria-label={`${talk.title}. ${talk.session}. ${talk.dow} ${talk.start} to ${talk.end}, ${talk.room}`}>
       <span className="talk__label">{talk.dow} · {talk.start}–{talk.end}</span>
       <span className="talk__paper" aria-hidden="true">
-        <span className="t-paper-lg clamp-5">{shortTitle(talk.title, 60)}</span>
+        {talk.video && <Cover id={talk.video} />}
+        <span className={`${talk.video ? 't-paper' : 't-paper-lg'} ${talk.video ? 'clamp-3' : 'clamp-5'}`}>{shortTitle(talk.title, 60)}</span>
         <span className="talk__session clamp-3">{talk.session} · {talk.room}</span>
       </span>
     </button>
@@ -123,7 +134,7 @@ export function LeftForYouCard({ item, talk, onAdd, onThanks, saved }) {
   );
 }
 
-const TABS = [['today', 'Today'], ['programme', 'Programme'], ['tables', 'Tables'], ['guide', 'Guide'], ['me', 'Me']];
+const TABS = [['today', 'Today'], ['programme', 'Programme'], ['square', 'Square'], ['guide', 'Guide'], ['me', 'Me']];
 export function TabBar({ current, onChange }) {
   return (
     <nav className="tabbar" aria-label="Main">

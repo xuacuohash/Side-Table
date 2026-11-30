@@ -7,7 +7,10 @@ in a filter bubble, and meet others through ideas before small talk.
 - **Your focus**: talks close to your research, from the real CHI programme feed.
 - **A new angle**: talks far from your field that share a deeper thread with it, each with a one-line bridge.
 - **Coffee tables**: small, opt-in meet-ups at real coffee breaks, with a starter question.
-- **Left for you**: attendees pass a talk on to someone they've never met, with a short note.
+- **Left for you**: attendees pass a talk on to someone they have never met, with a short note.
+- **Today's thread & Thread map**: one shared question that links your field to a far one, and a map of all 34 threads across 8 areas.
+- **The Board**: pin a note about your work; others offer a chat or pick a talk for you. Replies are private: no likes, no rankings.
+- **Poster walk & floor maps**: five posters, twenty minutes, one question each; every talk shows its floor plan.
 
 ## Privacy
 No account and no login. Your interests and saved talks stay in your browser's local storage on your own device.

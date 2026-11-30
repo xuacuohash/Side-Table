@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
-import { SectionHeader, TalkCard, AngleCard, TableCard, LeftForYouCard, Chip, Icon } from './components.jsx';
+import { SectionHeader, TalkCard, AngleCard, TableCard, LeftForYouCard, Chip, Icon, Button, shortTitle } from './components.jsx';
+import { THEME_COLOR } from './ThreadMap.jsx';
 import { angles, tables, leftForYou, demoNow } from './data/curated.js';
 
 const TILE_CYCLE = ['blue', 'red', 'lilac', 'sage', 'peach', 'sand'];
 
-export default function Today({ data, profile, saved, joined, onToggleJoin, onToggleSave, onOpenTalk, onNavigate }) {
+export default function Today({ data, profile, saved, joined, onToggleJoin, onToggleSave, onOpenTalk, onNavigate, onOpenMap, onOpenWalk }) {
   const byId = data.byId;
   const now = demoNow;
 
@@ -24,6 +25,9 @@ export default function Today({ data, profile, saved, joined, onToggleJoin, onTo
   }, [data, profile.themes]);
 
   const newAngles = profile.themes.flatMap(t => angles[t] ?? []).map(a => ({ angle: a, talk: byId.get(a.id) })).filter(x => x.talk);
+  const hero = newAngles.length ? newAngles[(now.day - 1) % newAngles.length] : null;
+  const heroFrom = hero && profile.themes.find(t => (angles[t] ?? []).some(a => a.id === hero.angle.id));
+  const otherAngles = newAngles.filter(x => x !== hero);
   const upcomingTables = tables.filter(t => t.day > now.day || (t.day === now.day && t.start > now.time));
   const nextTable = upcomingTables.find(t => profile.themes.includes(t.theme)) ?? upcomingTables[0];
   const dow = data.breaks.find(b => b.day === now.day)?.dow ?? '';
@@ -43,6 +47,25 @@ export default function Today({ data, profile, saved, joined, onToggleJoin, onTo
         </button>
       </header>
 
+      {hero && (
+        <section className="section__body" aria-labelledby="thread-h">
+          <article className="hero">
+            <p className="t-micro hero__kicker">Today's thread</p>
+            <h2 id="thread-h" className="hero__title">{hero.angle.thread}</h2>
+            <ThreadLine from="Your work" fromTile={THEME_COLOR[heroFrom] ?? 'blue'} to={hero.angle.field} toTile={THEME_COLOR[hero.angle.to] ?? 'lilac'} />
+            <p className="t-body">{hero.angle.bridge}</p>
+            <button type="button" className="hero__talk" onClick={() => onOpenTalk(hero.talk)}>
+              <span className="t-h3 clamp-3">{shortTitle(hero.talk.title, 90)}</span>
+              <span className="t-caption muted">{hero.talk.dow} {hero.talk.start}–{hero.talk.end} · {hero.talk.room}</span>
+            </button>
+            <div className="hero__actions">
+              <Button onClick={() => onOpenTalk(hero.talk)}>Open the talk</Button>
+              <Button variant="secondary" onClick={() => onOpenMap(hero.angle.id)}>See the thread map</Button>
+            </div>
+          </article>
+        </section>
+      )}
+
       <section className="section" aria-labelledby="focus-h">
         <SectionHeader id="focus-h" title="Your focus" subtitle="Close to the research you told us about." action="View all" onAction={() => onNavigate('programme')} />
         <ul className="carousel" aria-labelledby="focus-h">
@@ -50,11 +73,21 @@ export default function Today({ data, profile, saved, joined, onToggleJoin, onTo
         </ul>
       </section>
 
-      {newAngles.length > 0 && (
+      <section className="section__body" aria-label="Poster walk">
+        <button type="button" className="card walk-card" onClick={onOpenWalk}>
+          <img src={`${import.meta.env.BASE_URL}illustrations/side-table.svg`} alt="" />
+          <span>
+            <span className="t-h3" style={{ display: 'block' }}>Take a poster walk</span>
+            <span className="t-small muted">Five posters, twenty minutes, one question for each. The easiest way to start talking.</span>
+          </span>
+        </button>
+      </section>
+
+      {otherAngles.length > 0 && (
         <section className="section" aria-labelledby="angle-h">
-          <SectionHeader id="angle-h" title="A new angle" subtitle="Far from your field, but asking a question you care about." />
+          <SectionHeader id="angle-h" title="More new angles" subtitle="Far from your field, but asking a question you care about." action="Thread map" onAction={() => onOpenMap()} />
           <ul className="carousel" aria-labelledby="angle-h">
-            {newAngles.map(({ angle, talk }) => <li key={talk.id}><AngleCard talk={talk} angle={angle} onOpen={onOpenTalk} /></li>)}
+            {otherAngles.map(({ angle, talk }) => <li key={talk.id}><AngleCard talk={talk} angle={angle} onOpen={onOpenTalk} /></li>)}
           </ul>
         </section>
       )}
@@ -75,5 +108,18 @@ export default function Today({ data, profile, saved, joined, onToggleJoin, onTo
         </section>
       )}
     </main>
+  );
+}
+
+function ThreadLine({ from, fromTile, to, toTile }) {
+  return (
+    <div className="threadline" aria-label={`Connects ${from.toLowerCase()} with ${to}`} role="img">
+      <svg viewBox="0 0 300 64" width="100%" aria-hidden="true">
+        <path d="M34 40 Q150 -6 266 40" fill="none" stroke="#262626" strokeWidth="1.6" strokeDasharray="5 5" strokeLinecap="round" />
+        <circle cx="34" cy="40" r="16" fill={`var(--tile-${fromTile})`} stroke="#262626" strokeWidth="1.5" />
+        <circle cx="266" cy="40" r="16" fill={`var(--tile-${toTile})`} stroke="#262626" strokeWidth="1.5" />
+      </svg>
+      <div className="threadline__labels" aria-hidden="true"><span>{from}</span><span>{to}</span></div>
+    </div>
   );
 }
