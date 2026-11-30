@@ -176,3 +176,13 @@ export const authorTables = [
   { id: 'a4', talkId: 229657, day: 2, start: '15:45', seats: 4, asked: 2, near: 'by the demo area' },
   { id: 'a5', talkId: 221840, day: 4, start: '10:30', seats: 4, asked: 5, near: 'near the Banquet Hall' },
 ];
+
+// DEMO notes an author posts after their table, for people who could not get a seat.
+export const tableNotes = {
+  a1: ['Noticing a pattern is already an intervention; not every reflection needs an action plan.',
+       'Small, low-effort prompts kept people engaged longer than detailed journaling.',
+       'Recommended next: Moments That Matter, on just-in-time support for eating.'],
+  a3: ['Friction can be kind: one extra tap before buying cut regret without killing joy.',
+       'Live commerce borrows urgency tricks from games; counter-design needs the same craft.',
+       'Open question from the table: who decides what counts as a rational purchase?'],
+};

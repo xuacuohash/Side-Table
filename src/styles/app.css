@@ -374,3 +374,6 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .fold[open] .fold__head::after { content: '–'; }
 .fold__text { flex: 1; display: flex; flex-direction: column; gap: var(--s4); }
 .fold__body { margin-top: var(--s8); }
+.follow { display: flex; flex-direction: column; gap: var(--s8); align-items: flex-start; padding-top: var(--s16); margin-top: var(--s8); border-top: 1px solid var(--line); width: 100%; }
+.table-notes { width: 100%; padding: var(--s16); border-radius: var(--r8); background: var(--bg); display: flex; flex-direction: column; gap: var(--s8); }
+.table-notes ul { margin: 0; padding-left: var(--s16); display: flex; flex-direction: column; gap: var(--s8); }

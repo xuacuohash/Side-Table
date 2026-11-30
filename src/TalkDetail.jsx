@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Chip, Cover, SectionHeader } from './components.jsx';
 import Where from './Where.jsx';
-import { angles, thoughts as seedThoughts, leaveTargets, authorTables } from './data/curated.js';
+import { angles, thoughts as seedThoughts, leaveTargets, authorTables, tableNotes } from './data/curated.js';
 
 const TABLE_THRESHOLD = 3;
 
@@ -185,6 +185,8 @@ function LeaveSheet({ talk, onClose, onLeave, existing }) {
 function AuthorTable({ talk, store, setStore, data }) {
   const at = authorTables.find(a => a.talkId === talk.id);
   const requested = (store.seatRequests ?? []).includes(at?.id);
+  const following = (store.following ?? []).includes(at?.id);
+  const notes = at && tableNotes[at.id];
   const dow = at && data.breaks.find(b => b.day === at.day)?.dow;
   return (
     <section className="section" aria-labelledby="authors-h">
@@ -199,6 +201,20 @@ function AuthorTable({ talk, store, setStore, data }) {
               ? <><Button variant="secondary" onClick={() => setStore(s => ({ ...s, seatRequests: s.seatRequests.filter(x => x !== at.id) }))}>Withdraw my request</Button>
                   <p className="t-caption" role="status">Requested. You'll hear the evening before. The author never sees a list of names.</p></>
               : <Button onClick={() => setStore(s => ({ ...s, seatRequests: [...(s.seatRequests ?? []), at.id] }))}>Ask for a seat</Button>}
+            <div className="follow">
+              <p className="t-small"><strong>No seat?</strong> Follow along: the author shares a few notes from the table afterwards.</p>
+              <button type="button" className={`metoo ${following ? 'is-on' : ''}`} aria-pressed={following}
+                onClick={() => setStore(s => { const c = new Set(s.following ?? []); c.has(at.id) ? c.delete(at.id) : c.add(at.id); return { ...s, following: [...c] }; })}>
+                {following ? 'Following ✓' : 'Follow along'}
+              </button>
+              {following && notes && (
+                <div className="table-notes" aria-live="polite">
+                  <p className="t-micro">Notes from the table <span className="demo-tag">demo</span></p>
+                  <ul>{notes.map(n => <li key={n} className="t-small">{n}</li>)}</ul>
+                </div>
+              )}
+              {following && !notes && <p className="t-caption muted" role="status">You'll see the notes here after the break.</p>}
+            </div>
           </div>
         ) : (
           <p className="t-small muted">The authors haven't opened a table for this talk. You can leave a question in Thoughts below; authors can read them.</p>
