@@ -12,11 +12,15 @@ export function allTables(store) {
 
 export default function Tables({ data, store, setStore, draft, clearDraft, embedded, onOpenTalk }) {
   const [open, setOpen] = useState(null);
+  const [showAllMine, setShowAllMine] = useState(false);
   const joined = new Set(store.joined ?? []);
   const list = allTables(store);
   const upcoming = data.breaks.filter(b => b.kind === 'Coffee break' && (b.day > demoNow.day || (b.day === demoNow.day && b.start > demoNow.time)));
   const groups = upcoming.map(b => ({ b, items: list.filter(t => t.day === b.day && t.start === b.start) })).filter(g => g.items.length);
-  const mine = list.filter(t => joined.has(t.id));
+  const mine = list.filter(t => joined.has(t.id))
+    .sort((a, b) => a.day - b.day || a.start.localeCompare(b.start));
+  const MINE_PREVIEW = 2;
+  const mineShown = showAllMine ? mine : mine.slice(0, MINE_PREVIEW);
 
   const toggleJoin = (id) => setStore(s => {
     const cur = new Set(s.joined ?? []); cur.has(id) ? cur.delete(id) : cur.add(id);
@@ -40,9 +44,16 @@ export default function Tables({ data, store, setStore, draft, clearDraft, embed
       {mine.length > 0 && (
         <section className="section" aria-labelledby="mine-h">
           <SectionHeader id="mine-h" title="Your tables" subtitle="Tap a table to see where it is and how to say hello." />
-          <ul className="section__body stack">
-            {mine.map(t => <li key={t.id}><TableCard table={t} dow={dowOf(data, t.day)} joined onJoin={() => setOpen(t)} onOpen={() => setOpen(t)} /></li>)}
+          <ul className="section__body stack" id="mine-list">
+            {mineShown.map(t => <li key={t.id}><TableCard table={t} dow={dowOf(data, t.day)} joined onJoin={() => setOpen(t)} onOpen={() => setOpen(t)} /></li>)}
           </ul>
+          {mine.length > MINE_PREVIEW && (
+            <div className="section__body">
+              <Button variant="secondary" aria-expanded={showAllMine} aria-controls="mine-list" onClick={() => setShowAllMine(v => !v)}>
+                {showAllMine ? 'Show fewer' : `Show ${mine.length - MINE_PREVIEW} more ${mine.length - MINE_PREVIEW === 1 ? 'table' : 'tables'}`}
+              </Button>
+            </div>
+          )}
         </section>
       )}
 
