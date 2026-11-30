@@ -16,7 +16,7 @@ export default function PosterPreview({ talk }) {
         <p className="poster__authors">{talk.authors.slice(0, 3).join(', ')}{talk.authors.length > 3 || talk.moreAuthors ? ' et al.' : ''}</p>
         {talk.video
           ? <img className="poster__figure" src={`https://i.ytimg.com/vi/${talk.video}/mqdefault.jpg`} alt="" loading="lazy" />
-          : <p className="poster__lead">{excerpt(talk)}</p>}
+          : <p className="poster__lead"><span>{excerpt(talk)}</span></p>}
         <p className="poster__text">{body}</p>
       </div>
     </div>

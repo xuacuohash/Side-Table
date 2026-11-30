@@ -50,7 +50,7 @@ export default function PosterWalk({ data, profile, store, setStore, onOpenTalk 
         <p className="t-caption muted">Walk {round + 1} of {rounds} · {order.length} posters on site today · <button type="button" className="section__action" style={{ fontSize: 14 }} onClick={nextWalk}>Different posters</button></p>
       </div>
       {first && <div className="section__body"><Where data={data} floor={data.floors.find(f => f.id === first.floor)} room={first.room} /></div>}
-      <div className="gallery" role="region" aria-label="Poster walk, swipe sideways">
+      <div className="gallery" role="region" aria-label="Poster walk route">
         <ol className="gallery__wall">
           {stops.map((t, i) => {
             const isDone = done.has(t.id);

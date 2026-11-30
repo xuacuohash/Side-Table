@@ -348,3 +348,20 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .session[open] summary::after { content: '–'; }
 .session__name { font: 500 16px/24px var(--sans); }
 .session .rows { padding-left: var(--s16); border-left: 2px solid var(--accent); margin: var(--s8) 0; }
+
+/* Poster walk: a vertical route instead of a sideways gallery */
+.gallery { background: none; padding: 0; }
+.gallery__wall { flex-direction: column; overflow: visible; scroll-snap-type: none; gap: var(--s32); margin: 0 var(--margin); padding: 0 0 0 var(--s32); position: relative; }
+.gallery__wall::before { content: ''; position: absolute; left: 11px; top: 16px; bottom: 16px; border-left: 2px dashed #C9BFA6; }
+.gallery__stop { width: auto; }
+.gallery__num { top: 0; left: -32px; width: 24px; height: 24px; font-size: 13px; border-width: 2px; }
+.gallery__frame { width: 100%; }
+.poster { width: 100%; aspect-ratio: 4 / 5; }
+.poster__band { font-size: 11px; padding: var(--s8) var(--s16); }
+.poster__body { padding: var(--s16) var(--s24) var(--s24); gap: var(--s16); }
+.poster__title { font-size: 26px; line-height: 32px; -webkit-line-clamp: 3; }
+.poster__authors { font-size: 13px; line-height: 20px; }
+.poster__lead { font-size: 16px; line-height: 24px; padding: var(--s16); -webkit-line-clamp: 3; }
+.poster__text { font-size: 12px; line-height: 18px; column-gap: var(--s16); }
+.poster__lead { display: block; -webkit-line-clamp: unset; overflow: visible; }
+.poster__lead span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
