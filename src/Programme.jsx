@@ -1,13 +1,14 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Icon, Cover } from './components.jsx';
 import { allTables } from './Tables.jsx';
+import { demoNow } from './data/curated.js';
 
 const PAGE = 30;
 const typeLabel = (t) => ({ Posters: 'Poster', 'Interactive Demos': 'Demo', Journals: 'Journal', Panels: 'Panel', 'Meet-Ups': 'Meet-up' }[t] ?? t);
 
 export default function Programme({ data, store, saved, onOpenTalk, view }) {
   const [q, setQ] = useState('');
-  const [day, setDay] = useState(0);
+  const [day, setDay] = useState(demoNow.day);
   const [limit, setLimit] = useState(PAGE);
   const query = useDeferredValue(q);
 
@@ -35,14 +36,15 @@ export default function Programme({ data, store, saved, onOpenTalk, view }) {
           <label className="search search--input">
             <Icon name="search" size={18} />
             <span className="sr-only">Search the programme</span>
-            <input type="search" value={q} onChange={e => { setQ(e.target.value); setLimit(PAGE); }} placeholder="Talks, people, topics or rooms" />
+            <input type="search" value={q} onChange={e => { setQ(e.target.value); setLimit(PAGE); }} placeholder="Search talks, people, topics or rooms" />
           </label>
           <div className="daychips" role="group" aria-label="Filter by day">
-            <button type="button" className={`choice ${day === 0 ? 'is-on' : ''}`} aria-pressed={day === 0} onClick={() => setDay(0)}>All days</button>
+            {query.trim() && <button type="button" className={`choice ${day === 0 ? 'is-on' : ''}`} aria-pressed={day === 0} onClick={() => setDay(0)}>All days</button>}
             {days.map(([d, dow]) => (
               <button key={d} type="button" className={`choice ${day === d ? 'is-on' : ''}`} aria-pressed={day === d} onClick={() => { setDay(d); setLimit(PAGE); }}>{dow}</button>
             ))}
           </div>
+          {!query.trim() ? <Schedule data={data} day={day || demoNow.day} saved={saved} store={store} onOpenTalk={onOpenTalk} /> : <>
           <p className="t-caption muted" aria-live="polite">{results.length.toLocaleString()} {results.length === 1 ? 'result' : 'results'}</p>
           <ul className="rows">
             {groupBySlot(results.slice(0, limit)).map(g => (
@@ -55,6 +57,7 @@ export default function Programme({ data, store, saved, onOpenTalk, view }) {
             ))}
           </ul>
           {results.length > limit && <button type="button" className="section__action" onClick={() => setLimit(limit + PAGE)}>Show more</button>}
+          </>}
         </section>
       ) : (
         <section className="section__body prog" aria-label="My day">
@@ -103,5 +106,60 @@ function RowButton({ t, saved, onOpen, hideTime }) {
       {t.video && <Cover id={t.video} small />}
       {saved && <span className="row__saved" aria-label="In my day"><Icon name="check" size={16} /></span>}
     </button>
+  );
+}
+
+const TYPE_ORDER = { 'Plenary and Keynote': 0, Paper: 1, Journals: 1, Panels: 2, 'Meet-Ups': 3, Workshop: 4, Course: 4, Posters: 5, 'Interactive Demos': 6 };
+
+// The full schedule for one day: time slots, the sessions in each, and the breaks in between.
+function Schedule({ data, day, saved, store, onOpenTalk }) {
+  const slots = useMemo(() => {
+    const map = new Map();
+    for (const t of data.talks) {
+      if (t.day !== day || t.remote) continue;
+      const sk = `${t.start}-${t.end}`;
+      if (!map.has(sk)) map.set(sk, { start: t.start, end: t.end, sessions: new Map() });
+      const ss = map.get(sk).sessions;
+      const key = t.session + '|' + t.room;
+      if (!ss.has(key)) ss.set(key, { name: t.session, room: t.room, type: t.type, talks: [] });
+      ss.get(key).talks.push(t);
+    }
+    const out = [...map.values()].map(s => ({ ...s, sessions: [...s.sessions.values()].sort((a, b) => (TYPE_ORDER[a.type] ?? 9) - (TYPE_ORDER[b.type] ?? 9) || a.name.localeCompare(b.name)) }));
+    const dayBreaks = data.breaks.filter(b => b.day === day);
+    // The feed nests a few short breaks inside longer ones; show only the outer break.
+    const breaks = dayBreaks.filter(b => !dayBreaks.some(o => o !== b && o.start <= b.start && o.end >= b.end && (o.start !== b.start || o.end !== b.end)))
+      .map(b => ({ ...b, isBreak: true }));
+    return [...out, ...breaks].sort((a, b) => a.start.localeCompare(b.start) || (a.isBreak ? 1 : -1));
+  }, [data, day]);
+  const tables = allTables(store);
+
+  return (
+    <ol className="schedule" aria-label="Schedule for the day">
+      {slots.map(s => s.isBreak ? (
+        <li key={'b' + s.start} className="schedule__break">
+          <span className="t-micro">{s.start}–{s.end}</span>
+          <span className="t-body">{s.kind}{(() => { const n = tables.filter(t => t.day === day && t.start === s.start).length; return n ? ` · ${n} side ${n === 1 ? 'table' : 'tables'} open in Square` : ''; })()}</span>
+        </li>
+      ) : (
+        <li key={s.start + s.end} className="slot">
+          <h2 className="slot__head"><span className="t-micro">{s.start}–{s.end}</span><span className="t-caption muted">{s.sessions.length} {s.sessions.length === 1 ? 'session' : 'sessions'}</span></h2>
+          <ul className="sessions">
+            {s.sessions.map(se => (
+              <li key={se.name + se.room}>
+                <details className="session">
+                  <summary>
+                    <span className="session__name">{se.name}</span>
+                    <span className="t-caption muted">{typeLabel(se.type)} · {se.room.replace('Area 1 + 2 + 3: ', 'Hall · ')} · {se.talks.length}</span>
+                  </summary>
+                  <ul className="rows">
+                    {se.talks.map(t => <Row key={t.id} t={t} saved={saved.has(t.id)} onOpen={onOpenTalk} hideTime />)}
+                  </ul>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
   );
 }

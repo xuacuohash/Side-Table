@@ -10,7 +10,7 @@ export default function Explore({ view, setView, data, store, setStore, saved, p
       <header className="header">
         <h1 id="explore-title" className="t-display">Explore</h1>
         <div className="segmented" role="tablist" aria-label="Explore view">
-          {[['threads', 'Threads'], ['search', 'Search'], ['walk', 'Walk'], ['myday', myCount ? `My day · ${myCount}` : 'My day']].map(([id, label]) => (
+          {[['threads', 'Threads'], ['search', 'Schedule'], ['walk', 'Walk'], ['myday', myCount ? `My day · ${myCount}` : 'My day']].map(([id, label]) => (
             <button key={id} role="tab" type="button" aria-selected={view === id} className="segmented__btn" onClick={() => setView(id)}>{label}</button>
           ))}
         </div>
