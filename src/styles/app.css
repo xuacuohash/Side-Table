@@ -313,7 +313,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 /* Carousels respect both page margins: the peeking card is clipped at the right margin line. */
 .carousel { margin: 0 var(--margin); padding: 0 0 var(--s4); scroll-padding: 0; border-radius: var(--r8); }
 .carousel::after { content: none; }
-.talk__room { flex: none; margin-top: auto; padding-top: var(--s8); border-top: 1px solid var(--line); font: 500 12px/16px var(--sans); color: var(--ink); }
+.talk__room { flex: none; margin-top: auto; padding-top: var(--s8); border-top: 1px solid var(--line); font: 400 12px/16px var(--sans); color: var(--muted); }
 /* Every screen is at least one full (toolbar-hidden) viewport tall, so mobile browsers treat short pages
    like Me the same as long ones and the floating tab bar does not jump when switching tabs. */
 .screen { min-height: 100vh; min-height: 100lvh; }
