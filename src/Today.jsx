@@ -51,7 +51,7 @@ export default function Today({ data, profile, saved, thanked, onThank, joined, 
         <section className="section__body" aria-labelledby="thread-h">
           <article className="hero">
             <p className="t-micro hero__kicker">Today's thread</p>
-            <h2 id="thread-h" className="hero__title">{hero.angle.thread}</h2>
+            <h2 id="thread-h" className="hero__title" style={{ fontSize: `${Math.max(24, Math.min(44, Math.floor(560 / hero.angle.thread.length)))}px` }}>{hero.angle.thread}</h2>
             <ThreadLine from="Your work" fromTile={THEME_COLOR[heroFrom] ?? 'blue'} to={hero.angle.field} toTile={THEME_COLOR[hero.angle.to] ?? 'lilac'} />
             <p className="t-body">{hero.angle.bridge}</p>
             <button type="button" className="hero__talk" onClick={() => onOpenTalk(hero.talk)}>
@@ -73,24 +73,15 @@ export default function Today({ data, profile, saved, thanked, onThank, joined, 
         </ul>
       </section>
 
-      <section className="section__body" aria-label="Poster walk">
-        <button type="button" className="card walk-card" onClick={onOpenWalk}>
+      <div className="section__body">
+        <button type="button" className="walk-link" onClick={onOpenWalk}>
           <img src={`${import.meta.env.BASE_URL}illustrations/side-table.svg`} alt="" />
-          <span>
-            <span className="t-h3" style={{ display: 'block' }}>Take a poster walk</span>
-            <span className="t-small muted">Five posters, twenty minutes, one question for each. The easiest way to start talking.</span>
-          </span>
+          <span className="walk-link__text"><span className="t-body" style={{ fontWeight: 500 }}>Take a poster walk</span><span className="t-caption muted">Five posters, twenty minutes, a question for each</span></span>
+          <span aria-hidden="true" className="walk-link__chev">→</span>
         </button>
-      </section>
+      </div>
 
-      {otherAngles.length > 0 && (
-        <section className="section" aria-labelledby="angle-h">
-          <SectionHeader id="angle-h" title="More new angles" subtitle="Far from your field, but asking a question you care about." action="Thread map" onAction={() => onOpenMap()} />
-          <ul className="carousel" aria-labelledby="angle-h">
-            {otherAngles.map(({ angle, talk }) => <li key={talk.id}><AngleCard talk={talk} angle={angle} onOpen={onOpenTalk} /></li>)}
-          </ul>
-        </section>
-      )}
+
 
       {nextTable && (
         <section className="section" aria-labelledby="table-h">
@@ -105,6 +96,15 @@ export default function Today({ data, profile, saved, thanked, onThank, joined, 
           <div className="section__body">
             <LeftForYouCard item={gift} talk={giftTalk} saved={saved.has(giftTalk.id)} onAdd={() => onToggleSave(giftTalk.id)} thanked={thanked.has(gift.id)} onThanks={() => onThank(gift.id)} />
           </div>
+        </section>
+      )}
+
+      {otherAngles.length > 0 && (
+        <section className="section" aria-labelledby="angle-h">
+          <SectionHeader id="angle-h" title="More new angles" subtitle="Far from your field, but asking a question you care about." action="Thread map" onAction={() => onOpenMap()} />
+          <ul className="carousel" aria-labelledby="angle-h">
+            {otherAngles.map(({ angle, talk }) => <li key={talk.id}><AngleCard talk={talk} angle={angle} onOpen={onOpenTalk} /></li>)}
+          </ul>
         </section>
       )}
     </main>

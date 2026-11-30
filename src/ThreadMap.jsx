@@ -12,8 +12,9 @@ export function allThreads(data) {
 export default function ThreadMap({ data, profile, onOpenTalk, sel: selProp, setSel: setSelProp, embedded }) {
   const mine = profile.themes;
   const [showAll, setShowAll] = useState(false);
+  const [area, setArea] = useState(null);
   const threads = useMemo(() => allThreads(data), [data]);
-  const visible = threads.filter(t => showAll || mine.includes(t.from));
+  const visible = threads.filter(t => area ? (t.from === area || t.to === area) : (showAll || mine.includes(t.from)));
   const [selLocal, setSelLocal] = useState(visible[0]?.id);
   const sel = selProp ?? selLocal; const setSel = setSelProp ?? setSelLocal;
   const selected = threads.find(t => t.id === sel);
@@ -61,7 +62,8 @@ export default function ThreadMap({ data, profile, onOpenTalk, sel: selProp, set
             const anchor = Math.abs(Math.cos(p.a)) < 0.3 ? 'middle' : Math.cos(p.a) > 0 ? 'start' : 'end';
             const words = t.label.split(' & ');
             return (
-              <g key={t.id}>
+              <g key={t.id} className="tmap__node" onClick={() => { const next = area === t.id ? null : t.id; setArea(next); const first = threads.find(x => x.from === next || x.to === next); if (first) setSel(first.id); }}>
+                {area === t.id && <circle cx={p.x} cy={p.y} r={isMine ? 27 : 21} fill="none" stroke="#E0B700" strokeWidth="3" />}
                 <circle cx={p.x} cy={p.y} r={isMine ? 20 : 14} fill={`var(--tile-${THEME_COLOR[t.id]})`} stroke="#262626" strokeWidth={isMine ? 2 : 1} />
                 <text x={anchor === 'middle' ? lx : p.x + (Math.cos(p.a) > 0 ? 26 : -26)} y={anchor === 'middle' ? ly : p.y + 4} textAnchor={anchor}
                   className="tmap__label" fontWeight={isMine ? 600 : 400}>
@@ -76,8 +78,14 @@ export default function ThreadMap({ data, profile, onOpenTalk, sel: selProp, set
       </div>
 
       <div className="section__body tmap__controls">
-        <button type="button" className={`choice ${!showAll ? 'is-on' : ''}`} aria-pressed={!showAll} onClick={() => setShowAll(false)}>From your areas</button>
-        <button type="button" className={`choice ${showAll ? 'is-on' : ''}`} aria-pressed={showAll} onClick={() => setShowAll(true)}>All {threads.length} threads</button>
+        <button type="button" className={`choice ${!showAll && !area ? 'is-on' : ''}`} aria-pressed={!showAll && !area} onClick={() => { setShowAll(false); setArea(null); }}>From your areas</button>
+        <button type="button" className={`choice ${showAll && !area ? 'is-on' : ''}`} aria-pressed={showAll && !area} onClick={() => { setShowAll(true); setArea(null); }}>All {threads.length} threads</button>
+      </div>
+      <div className="section__body tmap__areas" role="group" aria-label="Show threads touching one area. You can also tap a circle on the map.">
+        {data.themes.map(t => (
+          <button key={t.id} type="button" className={`choice ${area === t.id ? 'is-on' : ''}`} aria-pressed={area === t.id}
+            onClick={() => { const next = area === t.id ? null : t.id; setArea(next); const first = threads.find(x => x.from === next || x.to === next); if (first) setSel(first.id); }}>{t.label}</button>
+        ))}
       </div>
 
       {selected && (
@@ -93,7 +101,7 @@ export default function ThreadMap({ data, profile, onOpenTalk, sel: selProp, set
       )}
 
       <section className="section" aria-labelledby="threads-h">
-        <div className="section__head"><h2 id="threads-h" className="t-h2">Threads on the map</h2></div>
+        <div className="section__head"><h2 id="threads-h" className="t-h2">{area ? `Threads touching ${label(area)}` : 'Threads on the map'}</h2></div>
         <ul className="section__body rows rows--cards">
           {visible.map(t => (
             <li key={t.id} className="rows__item">

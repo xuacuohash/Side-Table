@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { Button, shortTitle } from './components.jsx';
 import Where from './Where.jsx';
 import { demoNow } from './data/curated.js';
@@ -32,26 +32,22 @@ export function walkOrder(data, themes) {
   return out;
 }
 
-export default function PosterWalk({ data, profile, store, setStore, onBack, onOpenTalk }) {
+export default function PosterWalk({ data, profile, store, setStore, onOpenTalk }) {
   const order = useMemo(() => walkOrder(data, profile.themes), [data, profile.themes]);
   const rounds = Math.max(1, Math.ceil(order.length / 5));
   const round = (store.walkRound ?? 0) % rounds;
   const stops = order.slice(round * 5, round * 5 + 5);
   const nextWalk = () => { setStore(s => ({ ...s, walkRound: ((s.walkRound ?? 0) + 1) % rounds })); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const done = new Set(store.walked ?? []);
-  const headingRef = useRef(null);
-  useEffect(() => { window.scrollTo(0, 0); headingRef.current?.focus(); }, []);
   const label = (id) => data.themes.find(t => t.id === id)?.label ?? id;
   const first = stops[0];
 
   return (
-    <main className="screen detail" aria-labelledby="walk-title">
-      <div className="detail__bar"><button type="button" className="back" onClick={onBack}><span aria-hidden="true">←</span> Back</button></div>
-      <header className="header">
-        <h1 id="walk-title" className="t-display" tabIndex={-1} ref={headingRef}>A poster walk</h1>
+    <div className="walkpage">
+      <div className="section__body walk__intro">
         <p className="t-body muted">Five posters, about twenty minutes. Posters are the easiest place to talk at CHI: the author is standing there hoping you'll ask. Each stop comes with one question.</p>
         <p className="t-caption muted">Walk {round + 1} of {rounds} · {order.length} posters on site today · <button type="button" className="section__action" style={{ fontSize: 14 }} onClick={nextWalk}>Different posters</button></p>
-      </header>
+      </div>
       {first && <div className="section__body"><Where data={data} floor={data.floors.find(f => f.id === first.floor)} room={first.room} /></div>}
       <ol className="section__body walk">
         {stops.map((t, i) => {
@@ -78,6 +74,6 @@ export default function PosterWalk({ data, profile, store, setStore, onBack, onO
           <Button onClick={nextWalk}>Start another walk</Button>
         </div></div>
       )}
-    </main>
+    </div>
   );
 }

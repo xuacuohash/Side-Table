@@ -3,7 +3,6 @@ import Today from './Today.jsx';
 import TalkDetail from './TalkDetail.jsx';
 import Onboarding from './Onboarding.jsx';
 import Square from './Square.jsx';
-import PosterWalk from './PosterWalk.jsx';
 import Explore from './Explore.jsx';
 import Guide from './Guide.jsx';
 import { Button, TabBar } from './components.jsx';
@@ -61,14 +60,12 @@ export default function App() {
   if (openTalk) {
     screen = <TalkDetail data={data} talk={openTalk} saved={saved.has(openTalk.id)} onToggleSave={toggleSave} onBack={() => setOpenTalk(null)}
       store={store} setStore={setStore} onNavigate={go} onStartTable={(q) => { setTableDraft(q); go('tables'); }} />;
-  } else if (openWalk) {
-    screen = <PosterWalk data={data} profile={store.profile} store={store} setStore={setStore} onBack={() => setOpenWalk(false)} onOpenTalk={openTalkAndKeepPlace} />;
   } else if (tab === 'today') {
     screen = <Today data={data} profile={store.profile} saved={saved} thanked={new Set(store.thanked ?? [])}
       onThank={(id) => setStore(s => ({ ...s, thanked: [...(s.thanked ?? []), id] }))} joined={new Set(store.joined)} onToggleJoin={toggleJoin}
-      onToggleSave={toggleSave} onOpenTalk={setOpenTalk} onNavigate={go} onOpenMap={(id) => { if (id) setMapSel(id); setExploreView('threads'); go('explore'); }} onOpenWalk={() => setOpenWalk(true)} />;
+      onToggleSave={toggleSave} onOpenTalk={setOpenTalk} onNavigate={go} onOpenMap={(id) => { if (id) setMapSel(id); setExploreView('threads'); go('explore'); }} onOpenWalk={() => { setExploreView('walk'); go('explore'); }} />;
   } else if (tab === 'explore') {
-    screen = <Explore view={exploreView} setView={setExploreView} data={data} store={store} saved={saved} profile={store.profile}
+    screen = <Explore view={exploreView} setView={setExploreView} data={data} store={store} setStore={setStore} saved={saved} profile={store.profile}
       onOpenTalk={setOpenTalk} mapSel={mapSel} setMapSel={setMapSel} />;
   } else if (tab === 'square') {
     screen = <Square view={squareView} setView={setSquareView} data={data} store={store} setStore={setStore} draft={tableDraft}
